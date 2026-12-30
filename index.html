@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ORALDENT — Fiyat Hesaplama ve Hasta Takip Paneli</title>
+  <title>ORALDENT — Teklif, Muayene Tahsilat ve Raporlama Paneli</title>
   <style>
     :root {
       --navy: #0A2E5C;
@@ -15,6 +15,7 @@
       --muted: #5D7085;
       --border: #DCE5EE;
       --danger: #B8293D;
+      --ok: #137A55;
       --radius: 12px;
     }
 
@@ -98,7 +99,7 @@
       max-height: 90vh;
       overflow: auto;
     }
-    .modal-card.wide { max-width: 960px; }
+    .modal-card.wide { max-width: 980px; }
     .user-list { display: flex; flex-direction: column; gap: 6px; margin-top: 10px; }
     .user-row {
       display: flex;
@@ -114,7 +115,7 @@
     header {
       background: var(--navy);
       color: #fff;
-      padding: 14px 20px;
+      padding: 12px 20px;
       display: flex;
       flex-wrap: wrap;
       align-items: center;
@@ -128,6 +129,37 @@
     .brand-title { font-size: 18px; font-weight: 700; letter-spacing: 0.4px; }
     .brand-sub { font-size: 12px; opacity: 0.85; }
     .toolbar { display: flex; flex-wrap: wrap; gap: 8px; }
+
+    /* Sayfa Sekmeleri */
+    .page-nav {
+      background: #fff;
+      border-bottom: 1px solid var(--border);
+      padding: 10px 20px;
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+      position: sticky;
+      top: 66px;
+      z-index: 15;
+    }
+    .page-tab {
+      background: #F1F6FA;
+      color: var(--navy);
+      border: 1px solid var(--border);
+      padding: 9px 16px;
+      border-radius: 9px;
+      font-weight: 700;
+      font-size: 13px;
+    }
+    .page-tab.active {
+      background: var(--navy);
+      color: #fff;
+      border-color: var(--navy);
+    }
+
+    .page-view { display: none; }
+    .page-view.active { display: block; }
 
     button {
       border: 1px solid transparent;
@@ -157,6 +189,11 @@
       grid-template-columns: 1.2fr 0.8fr;
       gap: 16px;
     }
+    .container-single {
+      max-width: 1420px;
+      margin: 18px auto;
+      padding: 0 16px 40px;
+    }
     @media (max-width: 1020px) { .container { grid-template-columns: 1fr; } }
 
     .card {
@@ -174,6 +211,7 @@
       align-items: center;
       justify-content: space-between;
       gap: 8px;
+      flex-wrap: wrap;
     }
 
     .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
@@ -352,6 +390,15 @@
       padding-top: 8px;
       margin-top: 8px;
     }
+    .pay-box {
+      margin-top: 12px;
+      background: #F0FAF6;
+      border: 1px solid #BCE3D2;
+      border-radius: 10px;
+      padding: 12px;
+    }
+    .balance-ok { color: var(--ok); }
+    .balance-due { color: var(--danger); }
 
     .history-list { display: flex; flex-direction: column; gap: 8px; max-height: 300px; overflow: auto; }
     .history-item {
@@ -366,19 +413,20 @@
     }
     .kpi-strip {
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
+      grid-template-columns: repeat(4, 1fr);
       gap: 10px;
-      margin-bottom: 12px;
+      margin-bottom: 14px;
     }
-    @media (max-width: 640px) { .kpi-strip { grid-template-columns: 1fr; } }
+    @media (max-width: 820px) { .kpi-strip { grid-template-columns: 1fr 1fr; } }
+    @media (max-width: 520px) { .kpi-strip { grid-template-columns: 1fr; } }
     .kpi-box {
       background: #F4F9FC;
       border: 1px solid var(--border);
       border-radius: 10px;
-      padding: 10px 12px;
+      padding: 12px;
     }
     .kpi-box small { display: block; font-size: 11px; color: var(--muted); font-weight: 600; }
-    .kpi-box strong { font-size: 16px; color: var(--navy); }
+    .kpi-box strong { font-size: 18px; color: var(--navy); }
     .pill {
       display: inline-block;
       font-size: 11px;
@@ -388,14 +436,15 @@
       color: var(--navy);
       font-weight: 600;
     }
+    .pill-exam { background: #E3F7EE; color: var(--ok); }
     .admin-only { display: none; }
     body.is-admin .admin-only { display: inline-flex; }
 
     .print-header { display: none; }
     @media print {
-      header, .no-print, .toolbar, .search-results, .auth-overlay, .modal-backdrop { display: none !important; }
+      header, .page-nav, .no-print, .toolbar, .search-results, .auth-overlay, .modal-backdrop { display: none !important; }
       body { background: #fff; }
-      .container { display: block; max-width: 100%; margin: 0; padding: 0; }
+      .container, .container-single { display: block; max-width: 100%; margin: 0; padding: 0; }
       .card { border: none; box-shadow: none; padding: 8px 0; }
       .print-header {
         display: flex;
@@ -420,7 +469,7 @@
         </svg>
         <div>
           <div style="font-size:18px;font-weight:800;color:var(--navy)">ORALDENT Panel Giriş</div>
-          <div style="font-size:12px;color:var(--muted)">Klinik fiyat ve hasta takip sistemi</div>
+          <div style="font-size:12px;color:var(--muted)">Klinik fiyat, tahsilat ve raporlama sistemi</div>
         </div>
       </div>
       <div style="margin-bottom:10px;">
@@ -443,25 +492,23 @@
     </form>
   </div>
 
-  <!-- Geçmiş Sayfası (Tüm Hastalar ve Teklifler) -->
+  <!-- Geçmiş Modalı -->
   <div id="historyModal" class="modal-backdrop" onclick="if(event.target===this)closeHistoryModal()">
     <div class="modal-card wide">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;gap:8px;flex-wrap:wrap;">
         <div>
-          <h2 style="margin:0;color:var(--navy)">İşlem ve Teklif Geçmişi</h2>
-          <div style="font-size:12px;color:var(--muted)">Kayıtlı tüm hastaların tekliflerini inceleyin, yükleyin veya silin.</div>
+          <h2 style="margin:0;color:var(--navy)">Tüm Kayıt Geçmişi (Teklif + Muayene)</h2>
+          <div style="font-size:12px;color:var(--muted)">Tüm hastaların teklif ve muayene kayıtlarını inceleyin, yükleyin veya silin.</div>
         </div>
         <button type="button" class="ghost" onclick="closeHistoryModal()">Kapat</button>
       </div>
-
-      <div class="kpi-strip">
-        <div class="kpi-box"><small>Toplam Kayıt</small><strong id="allHistoryCount">0</strong></div>
-        <div class="kpi-box"><small>Kayıtlı Hasta</small><strong id="allPatientCount">0</strong></div>
-        <div class="kpi-box"><small>Toplam Teklif Tutarı</small><strong id="allHistoryTotal">0,00 ₺</strong></div>
-      </div>
-
-      <div class="grid-2" style="margin-bottom:12px;">
-        <input id="allHistorySearch" placeholder="Hasta adı, telefon veya teklif no ara..." oninput="renderAllHistoryTable()" />
+      <div class="grid-3" style="margin-bottom:12px;">
+        <input id="allHistorySearch" placeholder="Hasta, telefon, doktor veya no ara..." oninput="renderAllHistoryTable()" />
+        <select id="allHistoryType" onchange="renderAllHistoryTable()">
+          <option value="Tümü">Tüm Türler</option>
+          <option value="Teklif">Teklif</option>
+          <option value="Muayene">Muayene &amp; Tahsilat</option>
+        </select>
         <select id="allHistoryStatus" onchange="renderAllHistoryTable()">
           <option value="Tümü">Tüm Durumlar</option>
           <option value="Teklif">Teklif</option>
@@ -469,17 +516,16 @@
           <option value="Tamamlandı">Tamamlandı</option>
         </select>
       </div>
-
       <div style="overflow-x:auto;">
         <table>
           <thead>
             <tr>
               <th>Tarih</th>
-              <th>Teklif No</th>
-              <th>Hasta / Telefon</th>
+              <th>Tür / No</th>
+              <th>Hasta</th>
+              <th>Hekim</th>
               <th>Durum</th>
-              <th>İşlem</th>
-              <th>Tutar</th>
+              <th>Tutar / Tahsilat</th>
               <th>Aksiyon</th>
             </tr>
           </thead>
@@ -489,7 +535,7 @@
     </div>
   </div>
 
-  <!-- Sadece Yönetici: Operasyon Kataloğu Yönetim Sayfası -->
+  <!-- Sadece Yönetici: Operasyon Kataloğu Yönetimi -->
   <div id="catalogAdminModal" class="modal-backdrop" onclick="if(event.target===this)closeCatalogAdmin()">
     <div class="modal-card wide">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;gap:8px;flex-wrap:wrap;">
@@ -499,7 +545,6 @@
         </div>
         <button type="button" class="ghost" onclick="closeCatalogAdmin()">Kapat</button>
       </div>
-
       <div style="background:#F3F8FC;border:1px solid var(--border);border-radius:10px;padding:12px;margin-bottom:14px;">
         <div style="font-size:12px;font-weight:700;color:var(--navy);margin-bottom:8px;">Yeni Operasyon Ekle</div>
         <div class="grid-4">
@@ -528,7 +573,6 @@
           <button type="button" onclick="adminAddCatalogItem()">+ Ekle</button>
         </div>
       </div>
-
       <div style="overflow-x:auto;">
         <table>
           <thead>
@@ -542,7 +586,6 @@
           <tbody id="adminCatalogBody"></tbody>
         </table>
       </div>
-
       <div style="display:flex;justify-content:space-between;align-items:center;margin-top:14px;gap:8px;flex-wrap:wrap;">
         <button type="button" class="danger" onclick="resetCatalogToDefault()">Kataloğu Varsayılana Döndür</button>
         <button type="button" class="ghost" onclick="closeCatalogAdmin()">Tamam</button>
@@ -550,11 +593,11 @@
     </div>
   </div>
 
-  <!-- Ayarlar Modalı -->
+  <!-- Ayarlar Modalı (Hekim Listesi dahil) -->
   <div id="settingsModal" class="modal-backdrop" onclick="if(event.target===this)closeSettings()">
     <div class="modal-card">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
-        <h2 style="margin:0;color:var(--navy)">Panel ve Kullanıcı Ayarları</h2>
+        <h2 style="margin:0;color:var(--navy)">Panel, Hekim ve Kullanıcı Ayarları</h2>
         <button type="button" class="ghost" onclick="closeSettings()">Kapat</button>
       </div>
       <div class="grid-2" style="margin-bottom:12px;">
@@ -581,6 +624,14 @@
           <input id="cfgPrefix" />
         </div>
       </div>
+
+      <hr style="border:none;border-top:1px solid var(--border);margin:14px 0" />
+      <h3 style="margin:0 0 8px;font-size:14px;color:var(--navy)">Klinik Hekimleri (Dr. Listesi)</h3>
+      <div style="display:flex;gap:8px;margin-bottom:8px;">
+        <input id="newDoctorName" placeholder="Örn: Dt. Ayşe Kaya" />
+        <button type="button" class="ghost" onclick="addDoctor()" style="white-space:nowrap;">+ Hekim Ekle</button>
+      </div>
+      <div id="doctorList" class="user-list"></div>
 
       <hr style="border:none;border-top:1px solid var(--border);margin:14px 0" />
       <h3 style="margin:0 0 8px;font-size:14px;color:var(--navy)">Yeni Kullanıcı Oluştur</h3>
@@ -625,7 +676,7 @@
       </svg>
       <div>
         <div class="brand-title" id="headerBrandTitle">ORALDENT</div>
-        <div class="brand-sub" id="headerBrandSub">Fiyat Hesaplama, Odontogram &amp; Hasta Takip Paneli</div>
+        <div class="brand-sub" id="headerBrandSub">Teklif, Muayene Tahsilat ve Raporlama Paneli</div>
       </div>
     </div>
     <div class="toolbar">
@@ -633,8 +684,7 @@
       <button class="secondary" onclick="openHistoryModal()">Geçmiş</button>
       <button class="secondary admin-only" onclick="openCatalogAdmin()">Katalog Yönetimi</button>
       <button class="secondary admin-only" onclick="openSettings()">Ayarlar</button>
-      <button class="secondary" onclick="newQuote()">Yeni Teklif</button>
-      <button class="secondary" onclick="exportBackup()">Yedek İndir (JSON)</button>
+      <button class="secondary" onclick="exportBackup()">Yedek İndir</button>
       <button class="secondary" onclick="document.getElementById('backupInput').click()">Yedek Yükle</button>
       <input id="backupInput" type="file" accept="application/json" style="display:none" onchange="importBackup(event)" />
       <button onclick="window.print()">Yazdır / PDF</button>
@@ -642,185 +692,387 @@
     </div>
   </header>
 
-  <main class="container">
-    <div>
-      <section class="card">
-        <h2>
-          <span>Hasta Kayıt ve Arama (Mini CRM)</span>
-          <span class="pill" id="quoteNoLabel">ORD-0001</span>
-        </h2>
-        <div class="grid-3">
-          <div>
-            <label for="patientName">Ad Soyad</label>
-            <input id="patientName" placeholder="Örn: Ayşe Yılmaz" oninput="searchPatients()" />
-          </div>
-          <div>
-            <label for="patientPhone">Telefon</label>
-            <input id="patientPhone" placeholder="05xx xxx xx xx" oninput="searchPatients()" />
-          </div>
-          <div>
-            <label for="patientTc">T.C. / Dosya No (Opsiyonel)</label>
-            <input id="patientTc" placeholder="Opsiyonel" />
-          </div>
-        </div>
-        <div id="patientSearchResults" class="search-results"></div>
-        <div style="margin-top:10px">
-          <label for="patientNote">Klinik Notu</label>
-          <input id="patientNote" placeholder="Alerji, hassasiyet, seans notu..." />
-        </div>
-        <div class="no-print" style="margin-top:12px; display:flex; gap:8px; flex-wrap:wrap;">
-          <button onclick="savePatientAndQuote()">Hastayı ve Teklifi Kaydet</button>
-          <button class="ghost" onclick="clearPatientForm()">Formu Temizle</button>
-        </div>
-      </section>
+  <!-- Ana Sayfa Sekmeleri -->
+  <nav class="page-nav no-print">
+    <button type="button" class="page-tab active" id="navQuote" onclick="switchPage('quote')">1. Teklif Sayfası</button>
+    <button type="button" class="page-tab" id="navExam" onclick="switchPage('exam')">2. Muayene &amp; Tahsilat</button>
+    <button type="button" class="page-tab" id="navReports" onclick="switchPage('reports')">3. Haftalık / Aylık / Yıllık Rapor</button>
+  </nav>
 
-      <!-- Anatomik Vektör Diş Şeması -->
-      <section class="card no-print">
-        <div class="dentition-bar">
-          <h2 style="margin:0"><span>Anatomik Diş Şeması (FDI)</span></h2>
-          <div style="display:flex; gap:6px; flex-wrap:wrap;">
-            <button class="ghost active" id="tabAdult" onclick="setDentition('adult')">Yetişkin (11–48)</button>
-            <button class="ghost" id="tabPrimary" onclick="setDentition('primary')">Süt Dişleri (51–85)</button>
+  <!-- ================= 1. TEKLİF SAYFASI ================= -->
+  <div id="pageQuote" class="page-view active">
+    <main class="container">
+      <div>
+        <section class="card">
+          <h2>
+            <span>Hasta Kayıt ve Arama (Teklif)</span>
+            <span class="pill" id="quoteNoLabel">ORD-0001</span>
+          </h2>
+          <div class="grid-3">
+            <div>
+              <label for="patientName">Ad Soyad</label>
+              <input id="patientName" placeholder="Örn: Ayşe Yılmaz" oninput="searchPatients('quote')" />
+            </div>
+            <div>
+              <label for="patientPhone">Telefon</label>
+              <input id="patientPhone" placeholder="05xx xxx xx xx" oninput="searchPatients('quote')" />
+            </div>
+            <div>
+              <label for="patientTc">T.C. / Dosya No</label>
+              <input id="patientTc" placeholder="Opsiyonel" />
+            </div>
           </div>
-        </div>
-        <div class="dentition-actions">
-          <button class="ghost" onclick="selectPreset('upper')">Tüm Üst Çene</button>
-          <button class="ghost" onclick="selectPreset('lower')">Tüm Alt Çene</button>
-          <button class="ghost" onclick="selectPreset('front')">Ön Bölge</button>
-          <button class="danger" onclick="clearTeeth()">Temizle</button>
-        </div>
-        <div class="tooth-info-strip">
-          <div>
-            <span class="pill" style="margin-right:6px;">Aktif Seçim: <strong id="selectedCount">0</strong> Diş</span>
-            <span id="selectedTeethText">Henüz diş seçilmedi.</span>
+          <div id="patientSearchResults" class="search-results"></div>
+          <div style="margin-top:10px">
+            <label for="patientNote">Klinik Notu</label>
+            <input id="patientNote" placeholder="Alerji, hassasiyet, teklif notu..." />
           </div>
-          <strong id="hoveredToothName">Dişin Türkçe adını görmek için üzerine gelin</strong>
-        </div>
+          <div class="no-print" style="margin-top:12px; display:flex; gap:8px; flex-wrap:wrap;">
+            <button onclick="saveRecord('Teklif')">Teklifi Kaydet</button>
+            <button class="ghost" onclick="clearForm('quote')">Formu Temizle</button>
+          </div>
+        </section>
 
-        <div class="chart-shell">
-          <div class="arch-headers">
-            <span id="labelUpperLeft">SAĞ ÜST (18–11)</span>
-            <span id="labelUpperCenter">ÜST ÇENE ARKI</span>
-            <span id="labelUpperRight">SOL ÜST (21–28)</span>
+        <section class="card no-print">
+          <div class="dentition-bar">
+            <h2 style="margin:0"><span>Anatomik Diş Şeması (FDI)</span></h2>
+            <div style="display:flex; gap:6px; flex-wrap:wrap;">
+              <button class="ghost active" id="tabAdult" onclick="setDentition('adult')">Yetişkin (11–48)</button>
+              <button class="ghost" id="tabPrimary" onclick="setDentition('primary')">Süt Dişleri (51–85)</button>
+            </div>
           </div>
-          <div id="upperArchRow" class="arch-row upper"></div>
-          <div class="occlusion-line"><span>OKLÜZYON / KAPANIŞ HATTI</span></div>
-          <div id="lowerArchRow" class="arch-row lower"></div>
-          <div class="arch-headers">
-            <span id="labelLowerLeft">SAĞ ALT (48–41)</span>
-            <span id="labelLowerCenter">ALT ÇENE ARKI</span>
-            <span id="labelLowerRight">SOL ALT (31–38)</span>
+          <div class="dentition-actions">
+            <button class="ghost" onclick="selectPreset('upper')">Tüm Üst Çene</button>
+            <button class="ghost" onclick="selectPreset('lower')">Tüm Alt Çene</button>
+            <button class="ghost" onclick="selectPreset('front')">Ön Bölge</button>
+            <button class="danger" onclick="clearTeeth()">Temizle</button>
           </div>
-        </div>
-      </section>
+          <div class="tooth-info-strip">
+            <div>
+              <span class="pill" style="margin-right:6px;">Aktif Seçim: <strong id="selectedCount">0</strong> Diş</span>
+              <span id="selectedTeethText">Henüz diş seçilmedi.</span>
+            </div>
+            <strong id="hoveredToothName">Dişin Türkçe adını görmek için üzerine gelin</strong>
+          </div>
+          <div class="chart-shell">
+            <div class="arch-headers">
+              <span id="labelUpperLeft">SAĞ ÜST (18–11)</span>
+              <span id="labelUpperCenter">ÜST ÇENE ARKI</span>
+              <span id="labelUpperRight">SOL ÜST (21–28)</span>
+            </div>
+            <div id="upperArchRow" class="arch-row upper"></div>
+            <div class="occlusion-line"><span>OKLÜZYON / KAPANIŞ HATTI</span></div>
+            <div id="lowerArchRow" class="arch-row lower"></div>
+            <div class="arch-headers">
+              <span id="labelLowerLeft">SAĞ ALT (48–41)</span>
+              <span id="labelLowerCenter">ALT ÇENE ARKI</span>
+              <span id="labelLowerRight">SOL ALT (31–38)</span>
+            </div>
+          </div>
+        </section>
 
-      <!-- Salt Okunur Operasyon Kataloğu -->
-      <section class="card no-print">
-        <h2>
-          <span>Operasyon Kataloğu</span>
-          <span style="font-size:12px; color:var(--muted); font-weight:500;">Düzenleme ve fiyat değişikliği için Yönetici &gt; Katalog Yönetimi</span>
-        </h2>
-        <div style="margin-bottom:10px;">
-          <input id="procSearch" placeholder="İşlem ara (implant, kanal, zirkonyum...)" oninput="renderCatalog()" />
-        </div>
-        <div id="categoryTabs" class="cats"></div>
-        <div id="catalogGrid" class="catalog-grid"></div>
-      </section>
-    </div>
-
-    <div>
-      <div class="print-header">
-        <div>
-          <strong style="font-size:18px; color:var(--navy)" id="printClinicName">ORALDENT</strong><br/>
-          <span style="font-size:12px; color:var(--muted)">Tedavi ve Fiyat Teklif Formu</span>
-        </div>
-        <div style="text-align:right; font-size:12px;">
-          <div id="printQuoteNo"></div>
-          <div id="printDate"></div>
-        </div>
+        <section class="card no-print">
+          <h2>
+            <span>Operasyon Kataloğu</span>
+            <span style="font-size:12px; color:var(--muted); font-weight:500;">Düzenleme: Yönetici &gt; Katalog Yönetimi</span>
+          </h2>
+          <div style="margin-bottom:10px;">
+            <input id="procSearch" placeholder="İşlem ara (implant, kanal, zirkonyum...)" oninput="renderCatalog('quote')" />
+          </div>
+          <div id="categoryTabs" class="cats"></div>
+          <div id="catalogGrid" class="catalog-grid"></div>
+        </section>
       </div>
 
+      <div>
+        <div class="print-header">
+          <div>
+            <strong style="font-size:18px; color:var(--navy)" id="printClinicName">ORALDENT</strong><br/>
+            <span style="font-size:12px; color:var(--muted)">Tedavi ve Fiyat Teklif Formu</span>
+          </div>
+          <div style="text-align:right; font-size:12px;">
+            <div id="printQuoteNo"></div>
+            <div id="printDate"></div>
+          </div>
+        </div>
+
+        <section class="card">
+          <h2>
+            <span>Operasyon Teklifi</span>
+            <button class="ghost no-print" onclick="quoteItems=[];renderItems('quote')">Listeyi Boşalt</button>
+          </h2>
+          <table>
+            <thead>
+              <tr>
+                <th>İşlem / Diş</th>
+                <th>Adet</th>
+                <th>Birim Fiyat</th>
+                <th>Tutar</th>
+                <th class="no-print"></th>
+              </tr>
+            </thead>
+            <tbody id="quoteBody"></tbody>
+          </table>
+
+          <div class="grid-3 no-print" style="margin-top:12px;">
+            <div>
+              <label for="adjPercent">% Artı / İskonto</label>
+              <input id="adjPercent" type="number" step="0.5" value="0" oninput="renderTotals('quote')" />
+            </div>
+            <div>
+              <label for="vatRate">KDV Oranı</label>
+              <select id="vatRate" onchange="renderTotals('quote')">
+                <option value="0">%0</option>
+                <option value="10">%10</option>
+                <option value="20">%20</option>
+              </select>
+            </div>
+            <div>
+              <label for="quoteStatus">Durum</label>
+              <select id="quoteStatus">
+                <option value="Teklif">Teklif</option>
+                <option value="Devam Ediyor">Devam Ediyor</option>
+                <option value="Tamamlandı">Tamamlandı</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="totals">
+            <div class="total-row"><span>Ara Toplam</span><strong id="subTotal">0,00 ₺</strong></div>
+            <div class="total-row"><span>% Artı / İskonto Tutarı</span><strong id="adjAmount">0,00 ₺</strong></div>
+            <div class="total-row"><span>KDV Tutarı</span><strong id="vatAmount">0,00 ₺</strong></div>
+            <div class="total-row grand"><span>Genel Toplam</span><span id="grandTotal">0,00 ₺</span></div>
+          </div>
+        </section>
+
+        <section class="card no-print">
+          <h2>
+            <span>Seçili Hasta Geçmişi</span>
+            <span class="pill" id="historyCount">0 kayıt</span>
+          </h2>
+          <div id="historyList" class="history-list">
+            <div style="font-size:13px; color:var(--muted);">Kayıtlı bir hasta seçin veya yeni kayıt oluşturun.</div>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <!-- ================= 2. MUAYENE & TAHSİLAT SAYFASI ================= -->
+  <div id="pageExam" class="page-view">
+    <main class="container">
+      <div>
+        <section class="card">
+          <h2>
+            <span>Hasta ve Hekim Bilgileri (Muayene &amp; Tahsilat)</span>
+            <span class="pill pill-exam" id="examNoLabel">MUY-0001</span>
+          </h2>
+          <div class="grid-3">
+            <div>
+              <label for="examPatientName">Ad Soyad</label>
+              <input id="examPatientName" placeholder="Örn: Ayşe Yılmaz" oninput="searchPatients('exam')" />
+            </div>
+            <div>
+              <label for="examPatientPhone">Telefon</label>
+              <input id="examPatientPhone" placeholder="05xx xxx xx xx" oninput="searchPatients('exam')" />
+            </div>
+            <div>
+              <label for="examDoctor">Hekim (Dr.)</label>
+              <select id="examDoctor"></select>
+            </div>
+          </div>
+          <div id="examSearchResults" class="search-results"></div>
+          <div class="grid-2" style="margin-top:10px">
+            <div>
+              <label for="examPatientTc">T.C. / Dosya No</label>
+              <input id="examPatientTc" placeholder="Opsiyonel" />
+            </div>
+            <div>
+              <label for="examPatientNote">Muayene Notu</label>
+              <input id="examPatientNote" placeholder="Yapılan işlem ve kontrol notu..." />
+            </div>
+          </div>
+          <div class="no-print" style="margin-top:12px; display:flex; gap:8px; flex-wrap:wrap;">
+            <button onclick="saveRecord('Muayene')">Muayene ve Tahsilatı Kaydet</button>
+            <button class="ghost" onclick="clearForm('exam')">Formu Temizle</button>
+          </div>
+        </section>
+
+        <section class="card no-print">
+          <h2>
+            <span>Muayene İşlem Kataloğu</span>
+            <span style="font-size:12px; color:var(--muted); font-weight:500;">Seçili dişler otomatik adet olarak aktarılır</span>
+          </h2>
+          <div style="margin-bottom:10px;">
+            <input id="examProcSearch" placeholder="İşlem ara..." oninput="renderCatalog('exam')" />
+          </div>
+          <div id="examCategoryTabs" class="cats"></div>
+          <div id="examCatalogGrid" class="catalog-grid"></div>
+        </section>
+      </div>
+
+      <div>
+        <section class="card">
+          <h2>
+            <span>Yapılan İşlemler ve Tahsilat</span>
+            <button class="ghost no-print" onclick="examItems=[];renderItems('exam')">Listeyi Boşalt</button>
+          </h2>
+          <table>
+            <thead>
+              <tr>
+                <th>İşlem / Diş</th>
+                <th>Adet</th>
+                <th>Birim Fiyat</th>
+                <th>Tutar</th>
+                <th class="no-print"></th>
+              </tr>
+            </thead>
+            <tbody id="examBody"></tbody>
+          </table>
+
+          <div class="grid-3 no-print" style="margin-top:12px;">
+            <div>
+              <label for="examAdjPercent">% Artı / İskonto</label>
+              <input id="examAdjPercent" type="number" step="0.5" value="0" oninput="renderTotals('exam')" />
+            </div>
+            <div>
+              <label for="examVatRate">KDV Oranı</label>
+              <select id="examVatRate" onchange="renderTotals('exam')">
+                <option value="0">%0</option>
+                <option value="10">%10</option>
+                <option value="20">%20</option>
+              </select>
+            </div>
+            <div>
+              <label for="examStatus">İşlem Durumu</label>
+              <select id="examStatus">
+                <option value="Tamamlandı">Tamamlandı</option>
+                <option value="Devam Ediyor">Devam Ediyor</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="totals">
+            <div class="total-row"><span>Ara Toplam</span><strong id="examSubTotal">0,00 ₺</strong></div>
+            <div class="total-row"><span>% Artı / İskonto</span><strong id="examAdjAmount">0,00 ₺</strong></div>
+            <div class="total-row"><span>KDV Tutarı</span><strong id="examVatAmount">0,00 ₺</strong></div>
+            <div class="total-row grand"><span>Toplam Muayene Tutarı</span><span id="examGrandTotal">0,00 ₺</span></div>
+          </div>
+
+          <div class="pay-box">
+            <div style="font-size:13px;font-weight:700;color:var(--ok);margin-bottom:8px;">Tahsilat Bilgileri</div>
+            <div class="grid-3">
+              <div>
+                <label for="examPaymentMethod">Ödeme Yöntemi</label>
+                <select id="examPaymentMethod">
+                  <option value="Nakit">Nakit</option>
+                  <option value="Kredi Kartı">Kredi Kartı</option>
+                  <option value="Havale / EFT">Havale / EFT</option>
+                  <option value="Taksit">Taksit</option>
+                </select>
+              </div>
+              <div>
+                <label for="examPaidAmount">Tahsil Edilen (₺)</label>
+                <input id="examPaidAmount" type="number" min="0" step="50" value="0" oninput="renderTotals('exam')" />
+              </div>
+              <div>
+                <label for="examPayDate">Ödeme Tarihi</label>
+                <input id="examPayDate" type="date" />
+              </div>
+            </div>
+            <div class="total-row" style="margin-top:10px;font-size:14px;">
+              <span>Kalan Bakiye</span>
+              <strong id="examRemainingBalance" class="balance-ok">0,00 ₺</strong>
+            </div>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <!-- ================= 3. RAPORLAR SAYFASI ================= -->
+  <div id="pageReports" class="page-view">
+    <main class="container-single">
       <section class="card">
         <h2>
-          <span>Operasyon Teklifi</span>
-          <button class="ghost no-print" onclick="clearItems()">Listeyi Boşalt</button>
+          <span>Haftalık / Aylık / Yıllık Klinik ve Hekim Raporu</span>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;" class="no-print">
+            <select id="reportPeriod" onchange="renderReports()" style="width:auto;">
+              <option value="week">Son 7 Gün (Haftalık)</option>
+              <option value="month" selected>Son 30 Gün (Aylık)</option>
+              <option value="year">Son 365 Gün (Yıllık)</option>
+              <option value="all">Tüm Zamanlar</option>
+            </select>
+            <select id="reportDoctorFilter" onchange="renderReports()" style="width:auto;"></select>
+            <button type="button" class="ghost" onclick="renderReports()">Yenile</button>
+          </div>
         </h2>
-        <table>
-          <thead>
-            <tr>
-              <th>İşlem / Diş</th>
-              <th>Adet</th>
-              <th>Birim Fiyat (₺)</th>
-              <th>Tutar</th>
-              <th class="no-print"></th>
-            </tr>
-          </thead>
-          <tbody id="quoteBody"></tbody>
-        </table>
 
-        <div class="grid-3 no-print" style="margin-top:12px;">
-          <div>
-            <label for="adjPercent">% Artı / İskonto</label>
-            <input id="adjPercent" type="number" step="0.5" value="0" oninput="renderTotals()" />
-          </div>
-          <div>
-            <label for="vatRate">KDV Oranı</label>
-            <select id="vatRate" onchange="renderTotals()">
-              <option value="0">%0</option>
-              <option value="10">%10</option>
-              <option value="20">%20</option>
-            </select>
-          </div>
-          <div>
-            <label for="quoteStatus">Durum</label>
-            <select id="quoteStatus">
-              <option value="Teklif">Teklif</option>
-              <option value="Devam Ediyor">Devam Ediyor</option>
-              <option value="Tamamlandı">Tamamlandı</option>
-            </select>
-          </div>
+        <div class="kpi-strip">
+          <div class="kpi-box"><small>Toplam Muayene / İşlem</small><strong id="repExamCount">0</strong></div>
+          <div class="kpi-box"><small>Toplam İşlem Tutarı</small><strong id="repTotalBilled">0,00 ₺</strong></div>
+          <div class="kpi-box"><small>Toplam Tahsilat</small><strong id="repTotalPaid" style="color:var(--ok);">0,00 ₺</strong></div>
+          <div class="kpi-box"><small>Kalan Bakiye (Alacak)</small><strong id="repTotalDue" style="color:var(--danger);">0,00 ₺</strong></div>
         </div>
 
-        <div class="totals">
-          <div class="total-row"><span>Ara Toplam</span><strong id="subTotal">0,00 ₺</strong></div>
-          <div class="total-row"><span>% Artı / İskonto Tutarı</span><strong id="adjAmount">0,00 ₺</strong></div>
-          <div class="total-row"><span>KDV Tutarı</span><strong id="vatAmount">0,00 ₺</strong></div>
-          <div class="total-row grand"><span>Genel Toplam</span><span id="grandTotal">0,00 ₺</span></div>
+        <h3 style="margin:12px 0 8px;font-size:14px;color:var(--navy);">Hekim (Dr.) Performans Özeti</h3>
+        <div style="overflow-x:auto;margin-bottom:18px;">
+          <table>
+            <thead>
+              <tr>
+                <th>Hekim (Dr.)</th>
+                <th>İşlem Sayısı</th>
+                <th>Toplam Tutar</th>
+                <th>Tahsil Edilen</th>
+                <th>Kalan Bakiye</th>
+              </tr>
+            </thead>
+            <tbody id="reportDoctorSummaryBody"></tbody>
+          </table>
+        </div>
+
+        <h3 style="margin:12px 0 8px;font-size:14px;color:var(--navy);">Detaylı İşlem ve Tahsilat Listesi</h3>
+        <div style="overflow-x:auto;">
+          <table>
+            <thead>
+              <tr>
+                <th>Tarih</th>
+                <th>No</th>
+                <th>Hekim (Dr.)</th>
+                <th>Hasta</th>
+                <th>Yapılan İşlemler</th>
+                <th>Ödeme Yöntemi</th>
+                <th>Tutar</th>
+                <th>Tahsilat</th>
+                <th>Kalan</th>
+              </tr>
+            </thead>
+            <tbody id="reportDetailsBody"></tbody>
+          </table>
         </div>
       </section>
-
-      <section class="card no-print">
-        <h2>
-          <span>Hasta Geçmişi</span>
-          <span class="pill" id="historyCount">0 kayıt</span>
-        </h2>
-        <div id="historyList" class="history-list">
-          <div style="font-size:13px; color:var(--muted);">Kayıtlı bir hasta seçin veya yeni kayıt oluşturun.</div>
-        </div>
-      </section>
-    </div>
-  </main>
+    </main>
+  </div>
 
   <script>
     const SESSION_KEY = "oraldent_auth_session_v1";
     const REMEMBER_KEY = "oraldent_auth_remember_v1";
     const STORAGE_SETTINGS = "oraldent_settings_v1";
     const STORAGE_USERS = "oraldent_users_v1";
+    const STORAGE_DOCTORS = "oraldent_doctors_v1";
     const STORAGE_PATIENTS = "oraldent_patients_v1";
     const STORAGE_CATALOG  = "oraldent_catalog_v1";
     const STORAGE_SEQ      = "oraldent_quote_seq_v1";
+    const STORAGE_EXAM_SEQ = "oraldent_exam_seq_v1";
 
     const DEFAULT_SETTINGS = {
       clinicName: "ORALDENT",
-      subtitle: "Fiyat Hesaplama, Odontogram & Hasta Takip Paneli",
+      subtitle: "Teklif, Muayene Tahsilat ve Raporlama Paneli",
       defaultVat: 10,
       prefix: "ORD"
     };
-
-    const DEFAULT_USERS = [
-      { username: "oraldent", pass: "Oraldent2026!", role: "Yönetici" }
-    ];
-
+    const DEFAULT_USERS = [{ username: "oraldent", pass: "Oraldent2026!", role: "Yönetici" }];
+    const DEFAULT_DOCTORS = ["Dt. Mehmet Yılmaz", "Dt. Ayşe Demir", "Dt. Can Kaya"];
     const DEFAULT_CATALOG = [
       { id: 1, cat: "Koruyucu", name: "Diş Taşı Temizliği (Detartraj)", price: 2500 },
       { id: 2, cat: "Restoratif", name: "Kompozit Dolgu", price: 3200 },
@@ -842,23 +1094,37 @@
       71:"Sol Alt Süt Orta Kesici",72:"Sol Alt Süt Yan Kesici",73:"Sol Alt Süt Kanin",74:"Sol Alt Süt 1. Süt Azı",75:"Sol Alt Süt 2. Süt Azı",
       81:"Sağ Alt Süt Orta Kesici",82:"Sağ Alt Süt Yan Kesici",83:"Sağ Alt Süt Kanin",84:"Sağ Alt Süt 1. Süt Azı",85:"Sağ Alt Süt 2. Süt Azı"
     };
-
     const ARCHES = {
-      adult: {
-        upper: [18,17,16,15,14,13,12,11, 21,22,23,24,25,26,27,28],
-        lower: [48,47,46,45,44,43,42,41, 31,32,33,34,35,36,37,38]
-      },
-      primary: {
-        upper: [55,54,53,52,51, 61,62,63,64,65],
-        lower: [85,84,83,82,81, 71,72,73,74,75]
-      }
+      adult: { upper: [18,17,16,15,14,13,12,11,21,22,23,24,25,26,27,28], lower: [48,47,46,45,44,43,42,41,31,32,33,34,35,36,37,38] },
+      primary: { upper: [55,54,53,52,51,61,62,63,64,65], lower: [85,84,83,82,81,71,72,73,74,75] }
     };
 
     let dentitionMode = "adult";
     let activeCategory = "Tümü";
+    let examActiveCategory = "Tümü";
     let selectedTeeth = new Set();
     let quoteItems = [];
+    let examItems = [];
     let currentPatientId = null;
+
+    function switchPage(page) {
+      document.querySelectorAll(".page-view").forEach(el => el.classList.remove("active"));
+      document.querySelectorAll(".page-tab").forEach(el => el.classList.remove("active"));
+      if (page === "quote") {
+        document.getElementById("pageQuote").classList.add("active");
+        document.getElementById("navQuote").classList.add("active");
+      } else if (page === "exam") {
+        document.getElementById("pageExam").classList.add("active");
+        document.getElementById("navExam").classList.add("active");
+        renderDoctorSelects();
+        renderCatalog("exam");
+      } else {
+        document.getElementById("pageReports").classList.add("active");
+        document.getElementById("navReports").classList.add("active");
+        renderDoctorSelects();
+        renderReports();
+      }
+    }
 
     function togglePasswordVisibility(inputId, btn) {
       const input = document.getElementById(inputId);
@@ -870,31 +1136,57 @@
     }
 
     function loadJson(key, fallback) {
-      try {
-        const raw = localStorage.getItem(key);
-        return raw ? JSON.parse(raw) : fallback;
-      } catch { return fallback; }
+      try { const raw = localStorage.getItem(key); return raw ? JSON.parse(raw) : fallback; }
+      catch { return fallback; }
     }
     function saveJson(key, val) { localStorage.setItem(key, JSON.stringify(val)); }
 
     function getUsers() {
-      const users = loadJson(STORAGE_USERS, null);
-      if (!Array.isArray(users) || !users.length) {
-        saveJson(STORAGE_USERS, DEFAULT_USERS);
-        return DEFAULT_USERS;
+      const u = loadJson(STORAGE_USERS, null);
+      if (!Array.isArray(u) || !u.length) { saveJson(STORAGE_USERS, DEFAULT_USERS); return DEFAULT_USERS; }
+      return u;
+    }
+    function getDoctors() {
+      const d = loadJson(STORAGE_DOCTORS, null);
+      if (!Array.isArray(d) || !d.length) { saveJson(STORAGE_DOCTORS, DEFAULT_DOCTORS); return DEFAULT_DOCTORS; }
+      return d;
+    }
+    function addDoctor() {
+      const name = document.getElementById("newDoctorName").value.trim();
+      if (!name) return;
+      const list = getDoctors();
+      if (!list.includes(name)) { list.push(name); saveJson(STORAGE_DOCTORS, list); }
+      document.getElementById("newDoctorName").value = "";
+      renderDoctorList();
+      renderDoctorSelects();
+    }
+    function deleteDoctor(idx) {
+      const list = getDoctors();
+      if (list.length <= 1) return alert("En az bir hekim kalmalıdır.");
+      list.splice(idx, 1);
+      saveJson(STORAGE_DOCTORS, list);
+      renderDoctorList();
+      renderDoctorSelects();
+    }
+    function renderDoctorList() {
+      document.getElementById("doctorList").innerHTML = getDoctors().map((d, i) => `
+        <div class="user-row"><strong>${d}</strong><button type="button" class="danger" style="padding:4px 8px;font-size:12px;" onclick="deleteDoctor(${i})">Sil</button></div>
+      `).join("");
+    }
+    function renderDoctorSelects() {
+      const docs = getDoctors();
+      const examSel = document.getElementById("examDoctor");
+      if (examSel) examSel.innerHTML = docs.map(d => `<option value="${d}">${d}</option>`).join("");
+      const repSel = document.getElementById("reportDoctorFilter");
+      if (repSel) {
+        const cur = repSel.value || "Tümü";
+        repSel.innerHTML = `<option value="Tümü">Tüm Hekimler</option>` + docs.map(d => `<option value="${d}">${d}</option>`).join("");
+        repSel.value = docs.includes(cur) || cur === "Tümü" ? cur : "Tümü";
       }
-      return users;
     }
 
-    function getActiveSession() {
-      return loadJson(REMEMBER_KEY, null) || JSON.parse(sessionStorage.getItem(SESSION_KEY) || "null");
-    }
-
-    function isAdmin() {
-      const s = getActiveSession();
-      return !!(s && s.role === "Yönetici");
-    }
-
+    function getActiveSession() { return loadJson(REMEMBER_KEY, null) || JSON.parse(sessionStorage.getItem(SESSION_KEY) || "null"); }
+    function isAdmin() { const s = getActiveSession(); return !!(s && s.role === "Yönetici"); }
     function updateActiveUserBadge() {
       const s = getActiveSession();
       document.getElementById("activeUserBadge").textContent = s ? `${s.username} (${s.role})` : "Çıkış yapıldı";
@@ -912,14 +1204,9 @@
       users.push({ username, pass, role });
       saveJson(STORAGE_USERS, users);
       document.getElementById("newUserName").value = "";
-      const newPassEl = document.getElementById("newUserPass");
-      newPassEl.value = "";
-      newPassEl.type = "password";
-      const newEyeBtn = document.getElementById("newUserEyeBtn");
-      if (newEyeBtn) { newEyeBtn.textContent = "👁"; newEyeBtn.setAttribute("aria-pressed", "false"); }
+      const p = document.getElementById("newUserPass"); p.value = ""; p.type = "password";
       renderUserList();
     }
-
     function deleteUser(username) {
       if (!isAdmin()) return alert("Bu işlem için Yönetici yetkisi gereklidir.");
       const users = getUsers();
@@ -927,13 +1214,10 @@
       saveJson(STORAGE_USERS, users.filter(u => u.username !== username));
       renderUserList();
     }
-
     function renderUserList() {
       document.getElementById("userList").innerHTML = getUsers().map(u => `
-        <div class="user-row">
-          <div><strong>${u.username}</strong> · <span class="pill">${u.role}</span></div>
-          <button type="button" class="danger" style="padding:4px 8px;font-size:12px;" onclick="deleteUser('${u.username}')">Sil</button>
-        </div>
+        <div class="user-row"><div><strong>${u.username}</strong> · <span class="pill">${u.role}</span></div>
+        <button type="button" class="danger" style="padding:4px 8px;font-size:12px;" onclick="deleteUser('${u.username}')">Sil</button></div>
       `).join("");
     }
 
@@ -946,8 +1230,7 @@
       if (found) {
         const payload = { username: found.username, role: found.role, at: Date.now() };
         sessionStorage.setItem(SESSION_KEY, JSON.stringify(payload));
-        if (remember) saveJson(REMEMBER_KEY, payload);
-        else localStorage.removeItem(REMEMBER_KEY);
+        if (remember) saveJson(REMEMBER_KEY, payload); else localStorage.removeItem(REMEMBER_KEY);
         document.getElementById("authOverlay").style.display = "none";
         document.getElementById("authError").textContent = "";
         updateActiveUserBadge();
@@ -955,30 +1238,23 @@
         document.getElementById("authError").textContent = "Kullanıcı adı veya şifre hatalı.";
       }
     }
-
     function logout() {
-      sessionStorage.removeItem(SESSION_KEY);
-      localStorage.removeItem(REMEMBER_KEY);
-      const loginPassEl = document.getElementById("loginPass");
-      loginPassEl.value = "";
-      loginPassEl.type = "password";
-      const loginEyeBtn = document.getElementById("loginEyeBtn");
-      if (loginEyeBtn) { loginEyeBtn.textContent = "👁"; loginEyeBtn.setAttribute("aria-pressed", "false"); }
+      sessionStorage.removeItem(SESSION_KEY); localStorage.removeItem(REMEMBER_KEY);
+      const lp = document.getElementById("loginPass"); lp.value = ""; lp.type = "password";
       document.getElementById("authOverlay").style.display = "flex";
       updateActiveUserBadge();
     }
 
     function getSettings() { return { ...DEFAULT_SETTINGS, ...loadJson(STORAGE_SETTINGS, {}) }; }
-
     function applySettingsToUi() {
       const s = getSettings();
-      document.title = `${s.clinicName} — Fiyat Hesaplama ve Hasta Takip Paneli`;
+      document.title = `${s.clinicName} — Teklif, Muayene Tahsilat ve Raporlama Paneli`;
       document.getElementById("headerBrandTitle").textContent = s.clinicName;
       document.getElementById("headerBrandSub").textContent = s.subtitle;
       document.getElementById("printClinicName").textContent = s.clinicName;
-      document.getElementById("quoteNoLabel").textContent = getQuoteNo();
+      document.getElementById("quoteNoLabel").textContent = getQuoteNo("Teklif");
+      document.getElementById("examNoLabel").textContent = getQuoteNo("Muayene");
     }
-
     function openSettings() {
       if (!isAdmin()) return alert("Ayarlar sayfasına yalnızca Yönetici erişebilir.");
       const s = getSettings();
@@ -986,14 +1262,13 @@
       document.getElementById("cfgSubtitle").value = s.subtitle;
       document.getElementById("cfgDefaultVat").value = String(s.defaultVat);
       document.getElementById("cfgPrefix").value = s.prefix;
+      renderDoctorList();
       renderUserList();
       document.getElementById("settingsModal").classList.add("open");
     }
-
     function closeSettings() { document.getElementById("settingsModal").classList.remove("open"); }
-
     function saveSettings() {
-      if (!isAdmin()) return alert("Bu işlem için Yönetici yetkisi gereklidir.");
+      if (!isAdmin()) return;
       const updated = {
         clinicName: document.getElementById("cfgClinicName").value.trim() || "ORALDENT",
         subtitle: document.getElementById("cfgSubtitle").value.trim() || DEFAULT_SETTINGS.subtitle,
@@ -1002,111 +1277,73 @@
       };
       saveJson(STORAGE_SETTINGS, updated);
       document.getElementById("vatRate").value = String(updated.defaultVat);
+      document.getElementById("examVatRate").value = String(updated.defaultVat);
       applySettingsToUi();
-      renderTotals();
+      renderTotals("quote"); renderTotals("exam");
       closeSettings();
-      alert("Ayarlar kaydedildi.");
     }
 
-    /* Geçmiş Sayfası */
-    function openHistoryModal() {
-      renderAllHistoryTable();
-      document.getElementById("historyModal").classList.add("open");
-    }
-
-    function closeHistoryModal() {
-      document.getElementById("historyModal").classList.remove("open");
-    }
-
+    function openHistoryModal() { renderAllHistoryTable(); document.getElementById("historyModal").classList.add("open"); }
+    function closeHistoryModal() { document.getElementById("historyModal").classList.remove("open"); }
     function renderAllHistoryTable() {
       const patients = getPatients();
       const q = (document.getElementById("allHistorySearch")?.value || "").trim().toLowerCase();
-      const statusFilter = document.getElementById("allHistoryStatus")?.value || "Tümü";
-
+      const typeF = document.getElementById("allHistoryType")?.value || "Tümü";
+      const statusF = document.getElementById("allHistoryStatus")?.value || "Tümü";
       const rows = [];
       patients.forEach(p => {
         (p.history || []).forEach((h, idx) => {
           rows.push({
-            patientId: p.id,
-            patientName: p.name || "İsimsiz",
-            phone: p.phone || "",
-            historyIdx: idx,
-            quoteNo: h.quoteNo || "-",
-            date: h.date || "",
-            status: h.status || "Teklif",
-            itemsCount: (h.items || []).length,
-            grand: Number(h.totals?.grand || 0)
+            patientId: p.id, patientName: p.name, phone: p.phone || "", idx,
+            recordType: h.recordType || "Teklif", quoteNo: h.quoteNo || "-",
+            doctor: h.doctor || "-", date: h.date || "", status: h.status || "Teklif",
+            grand: Number(h.totals?.grand || 0), paid: Number(h.payment?.paid || 0)
           });
         });
       });
-
-      rows.sort((a, b) => new Date(b.date) - new Date(a.date));
-
-      const filtered = rows.filter(r => {
-        const matchStatus = statusFilter === "Tümü" || r.status === statusFilter;
-        const matchQuery = !q ||
-          r.patientName.toLowerCase().includes(q) ||
-          r.phone.toLowerCase().includes(q) ||
-          r.quoteNo.toLowerCase().includes(q);
-        return matchStatus && matchQuery;
-      });
-
-      const totalAmount = filtered.reduce((acc, r) => acc + r.grand, 0);
-      document.getElementById("allHistoryCount").textContent = String(filtered.length);
-      document.getElementById("allPatientCount").textContent = String(patients.length);
-      document.getElementById("allHistoryTotal").textContent = fmtMoney(totalAmount);
-
-      const tbody = document.getElementById("allHistoryBody");
-      if (!filtered.length) {
-        tbody.innerHTML = `<tr><td colspan="7" style="text-align:center;color:var(--muted);">Filtreye uygun geçmiş kaydı bulunamadı.</td></tr>`;
-        return;
-      }
-
-      tbody.innerHTML = filtered.map(r => `
+      rows.sort((a,b) => new Date(b.date) - new Date(a.date));
+      const filtered = rows.filter(r =>
+        (typeF === "Tümü" || r.recordType === typeF) &&
+        (statusF === "Tümü" || r.status === statusF) &&
+        (!q || r.patientName.toLowerCase().includes(q) || r.phone.toLowerCase().includes(q) || r.doctor.toLowerCase().includes(q) || r.quoteNo.toLowerCase().includes(q))
+      );
+      const tb = document.getElementById("allHistoryBody");
+      if (!filtered.length) { tb.innerHTML = `<tr><td colspan="7" style="text-align:center;color:var(--muted);">Kayıt bulunamadı.</td></tr>`; return; }
+      tb.innerHTML = filtered.map(r => `
         <tr>
-          <td>${r.date ? new Date(r.date).toLocaleString("tr-TR") : "-"}</td>
-          <td><strong>${r.quoteNo}</strong></td>
-          <td><strong>${r.patientName}</strong>${r.phone ? `<div style="font-size:11px;color:var(--muted)">${r.phone}</div>` : ""}</td>
-          <td><span class="pill">${r.status}</span></td>
-          <td>${r.itemsCount} işlem</td>
-          <td><strong>${fmtMoney(r.grand)}</strong></td>
-          <td style="display:flex;gap:6px;flex-wrap:wrap;">
-            <button type="button" class="ghost" style="padding:4px 8px;font-size:12px;" onclick="loadFromHistoryModal('${r.patientId}', ${r.historyIdx})">Yükle</button>
-            <button type="button" class="danger" style="padding:4px 8px;font-size:12px;" onclick="deleteHistoryEntry('${r.patientId}', ${r.historyIdx})">Sil</button>
+          <td>${r.date ? new Date(r.date).toLocaleDateString("tr-TR") : "-"}</td>
+          <td><span class="pill ${r.recordType==='Muayene'?'pill-exam':''}">${r.recordType}</span><br/><strong>${r.quoteNo}</strong></td>
+          <td><strong>${r.patientName}</strong></td>
+          <td>${r.doctor}</td>
+          <td>${r.status}</td>
+          <td><strong>${fmtMoney(r.grand)}</strong>${r.recordType==='Muayene'?`<div style="font-size:11px;color:var(--ok)">Tahsilat: ${fmtMoney(r.paid)}</div>`:""}</td>
+          <td style="display:flex;gap:6px;">
+            <button type="button" class="ghost" style="padding:4px 8px;font-size:12px;" onclick="loadHistoryEntry('${r.patientId}', ${r.idx});closeHistoryModal();">Yükle</button>
+            <button type="button" class="danger" style="padding:4px 8px;font-size:12px;" onclick="deleteHistoryEntry('${r.patientId}', ${r.idx})">Sil</button>
           </td>
         </tr>
       `).join("");
     }
-
-    function loadFromHistoryModal(patientId, idx) {
-      selectPatient(patientId);
-      loadHistoryEntry(patientId, idx);
-      closeHistoryModal();
-    }
-
     function deleteHistoryEntry(patientId, idx) {
-      if (!confirm("Bu geçmiş kaydı silinsin mi?")) return;
+      if (!confirm("Bu kayıt silinsin mi?")) return;
       const patients = getPatients();
       const p = patients.find(x => x.id === patientId);
       if (!p || !p.history[idx]) return;
       p.history.splice(idx, 1);
       saveJson(STORAGE_PATIENTS, patients);
-      if (currentPatientId === patientId) renderPatientHistory(p);
       renderAllHistoryTable();
+      if (currentPatientId === patientId) renderPatientHistory(p);
+      renderReports();
     }
 
-    /* Yönetici — Katalog Yönetimi */
     function openCatalogAdmin() {
-      if (!isAdmin()) return alert("Katalog düzenleme yetkisi yalnızca Yönetici hesabına aittir.");
+      if (!isAdmin()) return alert("Yalnızca Yönetici erişebilir.");
       renderAdminCatalogTable();
       document.getElementById("catalogAdminModal").classList.add("open");
     }
-
     function closeCatalogAdmin() { document.getElementById("catalogAdminModal").classList.remove("open"); }
-
     function renderAdminCatalogTable() {
-      const catalog = getCatalog();
-      document.getElementById("adminCatalogBody").innerHTML = catalog.map((item, idx) => `
+      document.getElementById("adminCatalogBody").innerHTML = getCatalog().map((item, idx) => `
         <tr>
           <td><input type="text" id="admRowCat_${idx}" value="${item.cat.replace(/"/g, '&quot;')}" /></td>
           <td><input type="text" id="admRowName_${idx}" value="${item.name.replace(/"/g, '&quot;')}" /></td>
@@ -1118,465 +1355,460 @@
         </tr>
       `).join("");
     }
-
     function adminAddCatalogItem() {
-      if (!isAdmin()) return alert("Bu işlem için Yönetici yetkisi gereklidir.");
       const cat = document.getElementById("admCat").value.trim() || "Genel";
       const name = document.getElementById("admName").value.trim();
       const price = Number(document.getElementById("admPrice").value);
       if (!name || isNaN(price) || price < 0) return alert("Geçerli bir işlem adı ve fiyat girin.");
-      const list = getCatalog();
-      list.push({ id: Date.now(), cat, name, price });
-      saveJson(STORAGE_CATALOG, list);
-      document.getElementById("admName").value = "";
-      document.getElementById("admPrice").value = "";
-      renderAdminCatalogTable();
-      renderCatalog();
+      const list = getCatalog(); list.push({ id: Date.now(), cat, name, price }); saveJson(STORAGE_CATALOG, list);
+      document.getElementById("admName").value = ""; document.getElementById("admPrice").value = "";
+      renderAdminCatalogTable(); renderCatalog("quote"); renderCatalog("exam");
     }
-
     function adminSaveCatalogRow(idx) {
-      if (!isAdmin()) return alert("Bu işlem için Yönetici yetkisi gereklidir.");
-      const list = getCatalog();
-      if (!list[idx]) return;
+      const list = getCatalog(); if (!list[idx]) return;
       const cat = document.getElementById(`admRowCat_${idx}`).value.trim() || "Genel";
       const name = document.getElementById(`admRowName_${idx}`).value.trim();
       const price = Number(document.getElementById(`admRowPrice_${idx}`).value);
-      if (!name || isNaN(price) || price < 0) return alert("Geçerli bir işlem adı ve fiyat girin.");
-      list[idx] = { ...list[idx], cat, name, price };
-      saveJson(STORAGE_CATALOG, list);
-      renderCatalog();
-      alert(`"${name}" güncellendi.`);
+      if (!name || isNaN(price) || price < 0) return;
+      list[idx] = { ...list[idx], cat, name, price }; saveJson(STORAGE_CATALOG, list);
+      renderCatalog("quote"); renderCatalog("exam"); alert("Güncellendi.");
     }
-
     function adminDeleteCatalogRow(idx) {
-      if (!isAdmin()) return alert("Bu işlem için Yönetici yetkisi gereklidir.");
-      const list = getCatalog();
-      if (!list[idx]) return;
-      if (!confirm(`"${list[idx].name}" katalogdan silinsin mi?`)) return;
-      list.splice(idx, 1);
-      saveJson(STORAGE_CATALOG, list);
-      renderAdminCatalogTable();
-      renderCatalog();
+      const list = getCatalog(); if (!list[idx] || !confirm("Silinsin mi?")) return;
+      list.splice(idx, 1); saveJson(STORAGE_CATALOG, list);
+      renderAdminCatalogTable(); renderCatalog("quote"); renderCatalog("exam");
     }
-
     function resetCatalogToDefault() {
-      if (!isAdmin()) return alert("Bu işlem için Yönetici yetkisi gereklidir.");
-      if (!confirm("Katalog varsayılan işlemlere döndürülsün mü?")) return;
+      if (!confirm("Varsayılan kataloğa döndürülsün mü?")) return;
       saveJson(STORAGE_CATALOG, DEFAULT_CATALOG);
-      renderAdminCatalogTable();
-      renderCatalog();
+      renderAdminCatalogTable(); renderCatalog("quote"); renderCatalog("exam");
     }
 
-    function fmtMoney(n) {
-      return Number(n || 0).toLocaleString("tr-TR", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " ₺";
-    }
-
-    function getQuoteNo() {
+    function fmtMoney(n) { return Number(n || 0).toLocaleString("tr-TR", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " ₺"; }
+    function getQuoteNo(type) {
       const s = getSettings();
-      const seq = Number(localStorage.getItem(STORAGE_SEQ) || "1");
-      return `${s.prefix}-` + String(seq).padStart(4, "0");
+      if (type === "Muayene") return "MUY-" + String(Number(localStorage.getItem(STORAGE_EXAM_SEQ) || "1")).padStart(4, "0");
+      return `${s.prefix}-` + String(Number(localStorage.getItem(STORAGE_SEQ) || "1")).padStart(4, "0");
     }
 
-    /* Anatomik Ölçekli ve Gölgeli Vektör Diş Çizimi */
+    /* Anatomik SVG Diş Şeması */
     function getToothProfile(code) {
       const unit = code % 10;
-      const isPrimary = code >= 50;
-      if (isPrimary) {
-        if (unit === 1) return { kind: "central", w: 48, h: 86, rootH: 36 };
-        if (unit === 2) return { kind: "lateral", w: 40, h: 80, rootH: 34 };
-        if (unit === 3) return { kind: "canine",  w: 42, h: 88, rootH: 40 };
-        if (unit === 4) return { kind: "molar1",  w: 50, h: 82, rootH: 34 };
-        return                 { kind: "molar2",  w: 54, h: 84, rootH: 35 };
+      if (code >= 50) {
+        if (unit === 1) return { kind: "central", w: 48, h: 86 };
+        if (unit === 2) return { kind: "lateral", w: 40, h: 80 };
+        if (unit === 3) return { kind: "canine",  w: 42, h: 88 };
+        if (unit === 4) return { kind: "molar1",  w: 50, h: 82 };
+        return { kind: "molar2", w: 54, h: 84 };
       }
-      if (unit === 1) return { kind: "central",  w: 52, h: 96, rootH: 42 };
-      if (unit === 2) return { kind: "lateral",  w: 42, h: 88, rootH: 38 };
-      if (unit === 3) return { kind: "canine",   w: 46, h: 98, rootH: 46 };
-      if (unit === 4) return { kind: "premolar", w: 44, h: 84, rootH: 36 };
-      if (unit === 5) return { kind: "premolar", w: 45, h: 84, rootH: 36 };
-      if (unit === 6) return { kind: "molar1",   w: 56, h: 86, rootH: 36 };
-      if (unit === 7) return { kind: "molar2",   w: 52, h: 84, rootH: 35 };
-      return                 { kind: "molar3",   w: 46, h: 78, rootH: 32 };
+      if (unit === 1) return { kind: "central",  w: 52, h: 96 };
+      if (unit === 2) return { kind: "lateral",  w: 42, h: 88 };
+      if (unit === 3) return { kind: "canine",   w: 46, h: 98 };
+      if (unit === 4) return { kind: "premolar", w: 44, h: 84 };
+      if (unit === 5) return { kind: "premolar", w: 45, h: 84 };
+      if (unit === 6) return { kind: "molar1",   w: 56, h: 86 };
+      if (unit === 7) return { kind: "molar2",   w: 52, h: 84 };
+      return { kind: "molar3", w: 46, h: 78 };
     }
-
     function toothSvg(code, isUpper, isSelected) {
       const p = getToothProfile(code);
-      const idBase = `t_${code}_${isUpper ? "u" : "l"}`;
+      const idBase = `t_${code}_${isUpper?"u":"l"}`;
       const rootFill = isSelected ? `url(#${idBase}_rootSel)` : `url(#${idBase}_root)`;
       const crownFill = isSelected ? `url(#${idBase}_crownSel)` : `url(#${idBase}_crown)`;
       const strokeCol = isSelected ? "#E6FAFF" : "#7D6A58";
       const flip = isUpper ? "" : 'transform="translate(0,100) scale(1,-1)"';
-
-      const defs = `
-        <defs>
-          <linearGradient id="${idBase}_root" x1="0" y1="0" x2="1" y2="0">
-            <stop offset="0%" stop-color="#C9A882"/>
-            <stop offset="45%" stop-color="#EBD5B7"/>
-            <stop offset="100%" stop-color="#BA9770"/>
-          </linearGradient>
-          <linearGradient id="${idBase}_crown" x1="0" y1="0" x2="1" y2="0">
-            <stop offset="0%" stop-color="#DCE4EC"/>
-            <stop offset="30%" stop-color="#FFFFFF"/>
-            <stop offset="75%" stop-color="#F6F3EC"/>
-            <stop offset="100%" stop-color="#CFD9E2"/>
-          </linearGradient>
-          <linearGradient id="${idBase}_rootSel" x1="0" y1="0" x2="1" y2="0">
-            <stop offset="0%" stop-color="#0089A8"/>
-            <stop offset="50%" stop-color="#7BE2F7"/>
-            <stop offset="100%" stop-color="#00738C"/>
-          </linearGradient>
-          <linearGradient id="${idBase}_crownSel" x1="0" y1="0" x2="1" y2="0">
-            <stop offset="0%" stop-color="#007E99"/>
-            <stop offset="45%" stop-color="#22C3E6"/>
-            <stop offset="100%" stop-color="#00667D"/>
-          </linearGradient>
-        </defs>
-      `;
-
+      const defs = `<defs>
+        <linearGradient id="${idBase}_root" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#C9A882"/><stop offset="45%" stop-color="#EBD5B7"/><stop offset="100%" stop-color="#BA9770"/></linearGradient>
+        <linearGradient id="${idBase}_crown" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#DCE4EC"/><stop offset="30%" stop-color="#FFFFFF"/><stop offset="75%" stop-color="#F6F3EC"/><stop offset="100%" stop-color="#CFD9E2"/></linearGradient>
+        <linearGradient id="${idBase}_rootSel" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#0089A8"/><stop offset="50%" stop-color="#7BE2F7"/><stop offset="100%" stop-color="#00738C"/></linearGradient>
+        <linearGradient id="${idBase}_crownSel" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#007E99"/><stop offset="45%" stop-color="#22C3E6"/><stop offset="100%" stop-color="#00667D"/></linearGradient>
+      </defs>`;
       let shape = "";
-      if (p.kind === "central") {
-        shape = `
-          <path d="M21 44 C22 22 25 8 30 7 C35 8 38 22 39 44 Z" fill="${rootFill}" stroke="${strokeCol}" stroke-width="1.4"/>
-          <path d="M13 46 Q30 42 47 46 L45 84 Q30 92 15 84 Z" fill="${crownFill}" stroke="${strokeCol}" stroke-width="1.6"/>
-          <path d="M16 49 Q30 46 44 49" fill="none" stroke="#9AAAB8" stroke-width="1.2" opacity="0.65"/>
-        `;
-      } else if (p.kind === "lateral") {
-        shape = `
-          <path d="M23 46 C24 25 26 12 30 11 C34 12 36 25 37 46 Z" fill="${rootFill}" stroke="${strokeCol}" stroke-width="1.4"/>
-          <path d="M16 48 Q30 44 44 48 L42 80 Q30 89 18 80 Z" fill="${crownFill}" stroke="${strokeCol}" stroke-width="1.6"/>
-        `;
-      } else if (p.kind === "canine") {
-        shape = `
-          <path d="M22 46 C23 20 26 5 30 4 C34 5 37 20 38 46 Z" fill="${rootFill}" stroke="${strokeCol}" stroke-width="1.4"/>
-          <path d="M15 48 Q30 44 45 48 L43 74 Q30 93 17 74 Z" fill="${crownFill}" stroke="${strokeCol}" stroke-width="1.6"/>
-        `;
-      } else if (p.kind === "premolar") {
-        shape = `
-          <path d="M21 48 L22 18 Q30 10 38 18 L39 48 Z" fill="${rootFill}" stroke="${strokeCol}" stroke-width="1.4"/>
-          <path d="M15 50 Q30 46 45 50 Q46 76 38 84 Q30 88 22 84 Q14 76 15 50 Z" fill="${crownFill}" stroke="${strokeCol}" stroke-width="1.6"/>
-          <path d="M21 76 Q30 72 39 76" fill="none" stroke="#8F9FAE" stroke-width="1.1" opacity="0.6"/>
-        `;
-      } else {
-        shape = `
-          <path d="M14 50 L11 16 Q15 10 21 20 L30 34 L39 20 Q45 10 49 16 L46 50 Z" fill="${rootFill}" stroke="${strokeCol}" stroke-width="1.4"/>
-          <path d="M11 52 Q21 48 30 51 Q39 48 49 52 Q51 78 44 85 Q36 89 30 85 Q24 89 16 85 Q9 78 11 52 Z" fill="${crownFill}" stroke="${strokeCol}" stroke-width="1.6"/>
-          <path d="M17 76 Q24 72 30 76 Q36 72 43 76" fill="none" stroke="#8F9FAE" stroke-width="1.2" opacity="0.65"/>
-        `;
-      }
-
+      if (p.kind === "central") shape = `<path d="M21 44 C22 22 25 8 30 7 C35 8 38 22 39 44 Z" fill="${rootFill}" stroke="${strokeCol}" stroke-width="1.4"/><path d="M13 46 Q30 42 47 46 L45 84 Q30 92 15 84 Z" fill="${crownFill}" stroke="${strokeCol}" stroke-width="1.6"/>`;
+      else if (p.kind === "lateral") shape = `<path d="M23 46 C24 25 26 12 30 11 C34 12 36 25 37 46 Z" fill="${rootFill}" stroke="${strokeCol}" stroke-width="1.4"/><path d="M16 48 Q30 44 44 48 L42 80 Q30 89 18 80 Z" fill="${crownFill}" stroke="${strokeCol}" stroke-width="1.6"/>`;
+      else if (p.kind === "canine") shape = `<path d="M22 46 C23 20 26 5 30 4 C34 5 37 20 38 46 Z" fill="${rootFill}" stroke="${strokeCol}" stroke-width="1.4"/><path d="M15 48 Q30 44 45 48 L43 74 Q30 93 17 74 Z" fill="${crownFill}" stroke="${strokeCol}" stroke-width="1.6"/>`;
+      else if (p.kind === "premolar") shape = `<path d="M21 48 L22 18 Q30 10 38 18 L39 48 Z" fill="${rootFill}" stroke="${strokeCol}" stroke-width="1.4"/><path d="M15 50 Q30 46 45 50 Q46 76 38 84 Q30 88 22 84 Q14 76 15 50 Z" fill="${crownFill}" stroke="${strokeCol}" stroke-width="1.6"/>`;
+      else shape = `<path d="M14 50 L11 16 Q15 10 21 20 L30 34 L39 20 Q45 10 49 16 L46 50 Z" fill="${rootFill}" stroke="${strokeCol}" stroke-width="1.4"/><path d="M11 52 Q21 48 30 51 Q39 48 49 52 Q51 78 44 85 Q36 89 30 85 Q24 89 16 85 Q9 78 11 52 Z" fill="${crownFill}" stroke="${strokeCol}" stroke-width="1.6"/>`;
       return `<svg width="${p.w}" height="${p.h}" viewBox="0 0 60 100" aria-hidden="true">${defs}<g ${flip}>${shape}</g></svg>`;
     }
-
     function shortToothLabel(code) {
       const unit = code % 10;
-      if (code >= 50) return ["", "Orta", "Yan", "Kanin", "1.Süt", "2.Süt"][unit] || "";
-      return ["", "Orta", "Yan", "Kanin", "1.Kçk", "2.Kçk", "1.Byk", "2.Byk", "20 Yaş"][unit] || "";
+      if (code >= 50) return ["","Orta","Yan","Kanin","1.Süt","2.Süt"][unit] || "";
+      return ["","Orta","Yan","Kanin","1.Kçk","2.Kçk","1.Byk","2.Byk","20 Yaş"][unit] || "";
     }
-
     function setDentition(mode) {
       dentitionMode = mode;
       document.getElementById("tabAdult").classList.toggle("active", mode === "adult");
       document.getElementById("tabPrimary").classList.toggle("active", mode === "primary");
-      if (mode === "adult") {
-        document.getElementById("labelUpperLeft").textContent = "SAĞ ÜST (18–11)";
-        document.getElementById("labelUpperCenter").textContent = "ÜST ÇENE ARKI";
-        document.getElementById("labelUpperRight").textContent = "SOL ÜST (21–28)";
-        document.getElementById("labelLowerLeft").textContent = "SAĞ ALT (48–41)";
-        document.getElementById("labelLowerCenter").textContent = "ALT ÇENE ARKI";
-        document.getElementById("labelLowerRight").textContent = "SOL ALT (31–38)";
-      } else {
-        document.getElementById("labelUpperLeft").textContent = "SAĞ ÜST SÜT (55–51)";
-        document.getElementById("labelUpperCenter").textContent = "ÜST SÜT ARKI";
-        document.getElementById("labelUpperRight").textContent = "SOL ÜST SÜT (61–65)";
-        document.getElementById("labelLowerLeft").textContent = "SAĞ ALT SÜT (85–81)";
-        document.getElementById("labelLowerCenter").textContent = "ALT SÜT ARKI";
-        document.getElementById("labelLowerRight").textContent = "SOL ALT SÜT (71–75)";
-      }
       renderTeeth();
     }
-
     function renderArchRow(codes, isUpper) {
       return codes.map(c => {
-        const isSelected = selectedTeeth.has(c);
-        const active = isSelected ? "selected" : "";
+        const sel = selectedTeeth.has(c);
         const label = TOOTH_NAMES[c] || ("Diş " + c);
-        const svgEl = toothSvg(c, isUpper, isSelected);
-        return `<button type="button" class="tooth-btn ${active}" title="${c} - ${label}"
-          onmouseenter="document.getElementById('hoveredToothName').textContent='${c} · ${label}'"
-          onclick="toggleTooth(${c})">
+        const svgEl = toothSvg(c, isUpper, sel);
+        return `<button type="button" class="tooth-btn ${sel?'selected':''}" title="${c} - ${label}"
+          onmouseenter="document.getElementById('hoveredToothName').textContent='${c} · ${label}'" onclick="toggleTooth(${c})">
           ${isUpper ? `<span class="tooth-code">${c}</span>${svgEl}<span class="tooth-short">${shortToothLabel(c)}</span>`
                    : `${svgEl}<span class="tooth-code">${c}</span><span class="tooth-short">${shortToothLabel(c)}</span>`}
         </button>`;
       }).join("");
     }
-
     function renderTeeth() {
       const arch = ARCHES[dentitionMode];
       document.getElementById("upperArchRow").innerHTML = renderArchRow(arch.upper, true);
       document.getElementById("lowerArchRow").innerHTML = renderArchRow(arch.lower, false);
-      const arr = Array.from(selectedTeeth).sort((a,b) => a - b);
+      const arr = Array.from(selectedTeeth).sort((a,b)=>a-b);
       document.getElementById("selectedCount").textContent = arr.length;
-      document.getElementById("selectedTeethText").textContent =
-        arr.length ? "Aktif dişler: " + arr.join(", ") : "Henüz diş seçilmedi.";
+      document.getElementById("selectedTeethText").textContent = arr.length ? "Aktif dişler: " + arr.join(", ") : "Henüz diş seçilmedi.";
     }
-
-    function toggleTooth(code) {
-      if (selectedTeeth.has(code)) selectedTeeth.delete(code);
-      else selectedTeeth.add(code);
-      renderTeeth();
-    }
-
+    function toggleTooth(code) { selectedTeeth.has(code) ? selectedTeeth.delete(code) : selectedTeeth.add(code); renderTeeth(); }
     function selectPreset(type) {
       selectedTeeth.clear();
       const arch = ARCHES[dentitionMode];
       if (type === "upper") arch.upper.forEach(c => selectedTeeth.add(c));
       if (type === "lower") arch.lower.forEach(c => selectedTeeth.add(c));
-      if (type === "front") {
-        [...arch.upper, ...arch.lower].filter(c => (c % 10) <= 3).forEach(c => selectedTeeth.add(c));
-      }
+      if (type === "front") [...arch.upper,...arch.lower].filter(c => (c%10)<=3).forEach(c => selectedTeeth.add(c));
       renderTeeth();
     }
-
     function clearTeeth() { selectedTeeth.clear(); renderTeeth(); }
 
     function getCatalog() { return loadJson(STORAGE_CATALOG, DEFAULT_CATALOG); }
-
-    function renderCatalog() {
+    function renderCatalog(mode) {
+      const isExam = mode === "exam";
       const catalog = getCatalog();
       const cats = ["Tümü", ...new Set(catalog.map(x => x.cat))];
-      if (!cats.includes(activeCategory)) activeCategory = "Tümü";
-      document.getElementById("categoryTabs").innerHTML = cats.map(c =>
-        `<button type="button" class="ghost ${c === activeCategory ? "active" : ""}" onclick="activeCategory='${c}';renderCatalog()">${c}</button>`
+      const curCat = isExam ? examActiveCategory : activeCategory;
+      const tabId = isExam ? "examCategoryTabs" : "categoryTabs";
+      const gridId = isExam ? "examCatalogGrid" : "catalogGrid";
+      const searchId = isExam ? "examProcSearch" : "procSearch";
+
+      document.getElementById(tabId).innerHTML = cats.map(c =>
+        `<button type="button" class="ghost ${c===curCat?'active':''}" onclick="${isExam?'examActiveCategory':'activeCategory'}='${c}';renderCatalog('${mode}')">${c}</button>`
       ).join("");
-
-      const q = document.getElementById("procSearch").value.trim().toLowerCase();
-      const filtered = catalog.filter(item =>
-        (activeCategory === "Tümü" || item.cat === activeCategory) &&
-        (!q || item.name.toLowerCase().includes(q))
-      );
-
-      document.getElementById("catalogGrid").innerHTML = filtered.map(item => `
-        <button type="button" class="proc-btn" onclick="addProcedureToQuote(${item.id})">
+      const q = (document.getElementById(searchId)?.value || "").trim().toLowerCase();
+      const filtered = catalog.filter(item => (curCat === "Tümü" || item.cat === curCat) && (!q || item.name.toLowerCase().includes(q)));
+      document.getElementById(gridId).innerHTML = filtered.map(item => `
+        <button type="button" class="proc-btn" onclick="addProcedure(${item.id}, '${mode}')">
           <div class="proc-name">${item.name}</div>
           <div class="proc-meta"><span>${item.cat}</span><strong>${fmtMoney(item.price)}</strong></div>
         </button>
       `).join("");
     }
-
-    function addProcedureToQuote(id) {
-      const item = getCatalog().find(x => x.id === id);
-      if (!item) return;
-      const teeth = Array.from(selectedTeeth).sort((a,b) => a - b);
+    function addProcedure(id, mode) {
+      const item = getCatalog().find(x => x.id === id); if (!item) return;
+      const teeth = Array.from(selectedTeeth).sort((a,b)=>a-b);
       const qty = teeth.length > 0 ? teeth.length : 1;
-      quoteItems.push({ catalogId: item.id, name: item.name, teeth, qty, unitPrice: item.price });
-      renderQuote();
+      const target = mode === "exam" ? examItems : quoteItems;
+      target.push({ catalogId: item.id, name: item.name, teeth, qty, unitPrice: item.price });
+      renderItems(mode);
     }
-
-    function renderQuote() {
-      const tbody = document.getElementById("quoteBody");
-      if (!quoteItems.length) {
-        tbody.innerHTML = `<tr><td colspan="5" style="color:var(--muted); text-align:center;">Henüz işlem eklenmedi.</td></tr>`;
+    function renderItems(mode) {
+      const isExam = mode === "exam";
+      const arr = isExam ? examItems : quoteItems;
+      const tbody = document.getElementById(isExam ? "examBody" : "quoteBody");
+      if (!arr.length) {
+        tbody.innerHTML = `<tr><td colspan="5" style="color:var(--muted);text-align:center;">Henüz işlem eklenmedi.</td></tr>`;
       } else {
-        tbody.innerHTML = quoteItems.map((it, i) => `
+        tbody.innerHTML = arr.map((it, i) => `
           <tr>
-            <td>
-              <strong>${it.name}</strong>
-              ${it.teeth.length ? `<div style="font-size:11px; color:var(--teal-dark)">Diş: ${it.teeth.join(", ")}</div>` : ""}
-            </td>
-            <td><input type="number" min="1" value="${it.qty}" onchange="quoteItems[${i}].qty=Math.max(1,Number(this.value)||1);renderQuote()" style="width:58px" /></td>
+            <td><strong>${it.name}</strong>${it.teeth.length?`<div style="font-size:11px;color:var(--teal-dark)">Diş: ${it.teeth.join(", ")}</div>`:""}</td>
+            <td><input type="number" min="1" value="${it.qty}" onchange="${isExam?'examItems':'quoteItems'}[${i}].qty=Math.max(1,Number(this.value)||1);renderItems('${mode}')" style="width:58px" /></td>
             <td><strong>${fmtMoney(it.unitPrice)}</strong></td>
             <td><strong>${fmtMoney(it.qty * it.unitPrice)}</strong></td>
-            <td class="no-print"><button type="button" class="danger" onclick="quoteItems.splice(${i},1);renderQuote()">×</button></td>
+            <td class="no-print"><button type="button" class="danger" onclick="${isExam?'examItems':'quoteItems'}.splice(${i},1);renderItems('${mode}')">×</button></td>
           </tr>
         `).join("");
       }
-      renderTotals();
+      renderTotals(mode);
     }
-
-    function calcTotals() {
-      const sub = quoteItems.reduce((sum, it) => sum + (it.qty * it.unitPrice), 0);
-      const adjPct = Number(document.getElementById("adjPercent").value || 0);
+    function calcTotals(mode) {
+      const isExam = mode === "exam";
+      const arr = isExam ? examItems : quoteItems;
+      const sub = arr.reduce((sum, it) => sum + (it.qty * it.unitPrice), 0);
+      const adjPct = Number(document.getElementById(isExam ? "examAdjPercent" : "adjPercent").value || 0);
       const adj = sub * (adjPct / 100);
       const afterAdj = sub + adj;
-      const vatRate = Number(document.getElementById("vatRate").value || 0);
+      const vatRate = Number(document.getElementById(isExam ? "examVatRate" : "vatRate").value || 0);
       const vat = afterAdj * (vatRate / 100);
       const grand = afterAdj + vat;
       return { sub, adjPct, adj, vatRate, vat, grand };
     }
-
-    function renderTotals() {
-      const t = calcTotals();
-      document.getElementById("subTotal").textContent = fmtMoney(t.sub);
-      document.getElementById("adjAmount").textContent = (t.adj >= 0 ? "+" : "") + fmtMoney(t.adj);
-      document.getElementById("vatAmount").textContent = fmtMoney(t.vat);
-      document.getElementById("grandTotal").textContent = fmtMoney(t.grand);
+    function renderTotals(mode) {
+      const isExam = mode === "exam";
+      const t = calcTotals(mode);
+      document.getElementById(isExam ? "examSubTotal" : "subTotal").textContent = fmtMoney(t.sub);
+      document.getElementById(isExam ? "examAdjAmount" : "adjAmount").textContent = (t.adj >= 0 ? "+" : "") + fmtMoney(t.adj);
+      document.getElementById(isExam ? "examVatAmount" : "vatAmount").textContent = fmtMoney(t.vat);
+      document.getElementById(isExam ? "examGrandTotal" : "grandTotal").textContent = fmtMoney(t.grand);
+      if (isExam) {
+        const paid = Number(document.getElementById("examPaidAmount").value || 0);
+        const rem = Math.max(0, t.grand - paid);
+        const el = document.getElementById("examRemainingBalance");
+        el.textContent = fmtMoney(rem);
+        el.className = rem > 0.01 ? "balance-due" : "balance-ok";
+      }
     }
 
     function getPatients() { return loadJson(STORAGE_PATIENTS, []); }
-
-    function searchPatients() {
-      const q = (document.getElementById("patientName").value + " " + document.getElementById("patientPhone").value).trim().toLowerCase();
-      const box = document.getElementById("patientSearchResults");
+    function searchPatients(mode) {
+      const isExam = mode === "exam";
+      const nId = isExam ? "examPatientName" : "patientName";
+      const pId = isExam ? "examPatientPhone" : "patientPhone";
+      const box = document.getElementById(isExam ? "examSearchResults" : "patientSearchResults");
+      const q = (document.getElementById(nId).value + " " + document.getElementById(pId).value).trim().toLowerCase();
       if (!q) { box.style.display = "none"; return; }
-      const matches = getPatients().filter(p =>
-        p.name.toLowerCase().includes(q) || (p.phone || "").toLowerCase().includes(q)
-      );
+      const matches = getPatients().filter(p => p.name.toLowerCase().includes(q) || (p.phone || "").toLowerCase().includes(q));
       if (!matches.length) { box.style.display = "none"; return; }
       box.style.display = "block";
       box.innerHTML = matches.slice(0, 6).map(p =>
         `<div class="search-item" onclick="selectPatient('${p.id}')"><span><strong>${p.name}</strong> — ${p.phone || ""}</span><span>${p.history.length} kayıt</span></div>`
       ).join("");
     }
-
     function selectPatient(id) {
-      const p = getPatients().find(x => x.id === id);
-      if (!p) return;
+      const p = getPatients().find(x => x.id === id); if (!p) return;
       currentPatientId = p.id;
       document.getElementById("patientName").value = p.name;
       document.getElementById("patientPhone").value = p.phone || "";
       document.getElementById("patientTc").value = p.tc || "";
       document.getElementById("patientNote").value = p.note || "";
+      document.getElementById("examPatientName").value = p.name;
+      document.getElementById("examPatientPhone").value = p.phone || "";
+      document.getElementById("examPatientTc").value = p.tc || "";
+      document.getElementById("examPatientNote").value = p.note || "";
       document.getElementById("patientSearchResults").style.display = "none";
+      document.getElementById("examSearchResults").style.display = "none";
       renderPatientHistory(p);
     }
-
     function renderPatientHistory(patient) {
       const list = document.getElementById("historyList");
       if (!patient || !patient.history.length) {
         document.getElementById("historyCount").textContent = "0 kayıt";
-        list.innerHTML = `<div style="font-size:13px; color:var(--muted);">Bu hastaya ait geçmiş kayıt yok.</div>`;
+        list.innerHTML = `<div style="font-size:13px;color:var(--muted);">Bu hastaya ait geçmiş kayıt yok.</div>`;
         return;
       }
       document.getElementById("historyCount").textContent = patient.history.length + " kayıt";
       list.innerHTML = patient.history.slice().reverse().map((h, revIdx) => {
         const realIdx = patient.history.length - 1 - revIdx;
-        return `
-          <div class="history-item">
-            <div>
-              <div><strong>${h.quoteNo}</strong> · <span class="pill">${h.status}</span></div>
-              <div style="font-size:12px; color:var(--muted)">${new Date(h.date).toLocaleString("tr-TR")} · ${h.items.length} işlem</div>
-            </div>
-            <div style="text-align:right">
-              <div><strong>${fmtMoney(h.totals.grand)}</strong></div>
-              <button type="button" class="ghost" style="margin-top:4px; padding:4px 8px; font-size:12px;" onclick="loadHistoryEntry('${patient.id}', ${realIdx})">Yükle</button>
-            </div>
+        const type = h.recordType || "Teklif";
+        return `<div class="history-item">
+          <div>
+            <div><span class="pill ${type==='Muayene'?'pill-exam':''}">${type}</span> <strong>${h.quoteNo}</strong></div>
+            <div style="font-size:12px;color:var(--muted)">${new Date(h.date).toLocaleDateString("tr-TR")}${h.doctor ? ' · ' + h.doctor : ''}</div>
           </div>
-        `;
+          <div style="text-align:right">
+            <div><strong>${fmtMoney(h.totals.grand)}</strong></div>
+            <button type="button" class="ghost" style="margin-top:4px;padding:4px 8px;font-size:12px;" onclick="loadHistoryEntry('${patient.id}', ${realIdx})">Yükle</button>
+          </div>
+        </div>`;
       }).join("");
     }
-
     function loadHistoryEntry(patientId, idx) {
-      const p = getPatients().find(x => x.id === patientId);
-      if (!p || !p.history[idx]) return;
+      const p = getPatients().find(x => x.id === patientId); if (!p || !p.history[idx]) return;
       const h = p.history[idx];
-      quoteItems = JSON.parse(JSON.stringify(h.items || []));
-      document.getElementById("adjPercent").value = h.totals.adjPct ?? 0;
-      document.getElementById("vatRate").value = h.totals.vatRate ?? 10;
-      document.getElementById("quoteStatus").value = h.status || "Teklif";
-      document.getElementById("quoteNoLabel").textContent = h.quoteNo;
-      renderQuote();
+      selectPatient(patientId);
+      if ((h.recordType || "Teklif") === "Muayene") {
+        examItems = JSON.parse(JSON.stringify(h.items || []));
+        document.getElementById("examAdjPercent").value = h.totals.adjPct ?? 0;
+        document.getElementById("examVatRate").value = h.totals.vatRate ?? 10;
+        document.getElementById("examStatus").value = h.status || "Tamamlandı";
+        if (h.doctor) document.getElementById("examDoctor").value = h.doctor;
+        if (h.payment) {
+          document.getElementById("examPaymentMethod").value = h.payment.method || "Nakit";
+          document.getElementById("examPaidAmount").value = h.payment.paid ?? 0;
+          if (h.payment.date) document.getElementById("examPayDate").value = h.payment.date;
+        }
+        renderItems("exam");
+        switchPage("exam");
+      } else {
+        quoteItems = JSON.parse(JSON.stringify(h.items || []));
+        document.getElementById("adjPercent").value = h.totals.adjPct ?? 0;
+        document.getElementById("vatRate").value = h.totals.vatRate ?? 10;
+        document.getElementById("quoteStatus").value = h.status || "Teklif";
+        document.getElementById("quoteNoLabel").textContent = h.quoteNo;
+        renderItems("quote");
+        switchPage("quote");
+      }
     }
 
-    function savePatientAndQuote() {
-      const name = document.getElementById("patientName").value.trim();
+    function saveRecord(recordType) {
+      const isExam = recordType === "Muayene";
+      const mode = isExam ? "exam" : "quote";
+      const name = document.getElementById(isExam ? "examPatientName" : "patientName").value.trim();
+      const items = isExam ? examItems : quoteItems;
       if (!name) return alert("Lütfen hasta Ad Soyad girin.");
-      if (!quoteItems.length) return alert("Kaydetmek için en az bir işlem ekleyin.");
+      if (!items.length) return alert("Kaydetmek için en az bir işlem ekleyin.");
 
       const patients = getPatients();
-      const phone = document.getElementById("patientPhone").value.trim();
-      const tc = document.getElementById("patientTc").value.trim();
-      const note = document.getElementById("patientNote").value.trim();
+      const phone = document.getElementById(isExam ? "examPatientPhone" : "patientPhone").value.trim();
+      const tc = document.getElementById(isExam ? "examPatientTc" : "patientTc").value.trim();
+      const note = document.getElementById(isExam ? "examPatientNote" : "patientNote").value.trim();
 
       let patient = patients.find(p => p.id === currentPatientId) ||
         patients.find(p => p.name.toLowerCase() === name.toLowerCase() && (!phone || p.phone === phone));
-
       if (!patient) {
         patient = { id: "pat_" + Date.now(), name, phone, tc, note, history: [] };
         patients.push(patient);
       } else {
-        patient.name = name;
-        patient.phone = phone;
-        patient.tc = tc;
-        patient.note = note;
+        patient.name = name; patient.phone = phone; patient.tc = tc; patient.note = note;
       }
 
-      const seq = Number(localStorage.getItem(STORAGE_SEQ) || "1");
-      const quoteNo = getQuoteNo();
-      patient.history.push({
-        quoteNo,
+      const seqKey = isExam ? STORAGE_EXAM_SEQ : STORAGE_SEQ;
+      const seq = Number(localStorage.getItem(seqKey) || "1");
+      const recNo = getQuoteNo(recordType);
+      const totals = calcTotals(mode);
+      const entry = {
+        recordType,
+        quoteNo: recNo,
         date: new Date().toISOString(),
-        status: document.getElementById("quoteStatus").value,
-        items: JSON.parse(JSON.stringify(quoteItems)),
-        totals: calcTotals()
-      });
+        status: document.getElementById(isExam ? "examStatus" : "quoteStatus").value,
+        items: JSON.parse(JSON.stringify(items)),
+        totals
+      };
+      if (isExam) {
+        const paid = Number(document.getElementById("examPaidAmount").value || 0);
+        entry.doctor = document.getElementById("examDoctor").value || "Belirtilmedi";
+        entry.payment = {
+          method: document.getElementById("examPaymentMethod").value,
+          paid,
+          remaining: Math.max(0, totals.grand - paid),
+          date: document.getElementById("examPayDate").value || new Date().toISOString().slice(0,10)
+        };
+      }
 
-      localStorage.setItem(STORAGE_SEQ, String(seq + 1));
+      patient.history.push(entry);
+      localStorage.setItem(seqKey, String(seq + 1));
       saveJson(STORAGE_PATIENTS, patients);
       currentPatientId = patient.id;
-      document.getElementById("quoteNoLabel").textContent = getQuoteNo();
+      applySettingsToUi();
       renderPatientHistory(patient);
-      alert(`${name} için ${quoteNo} kaydı eklendi.`);
+      alert(`${name} için ${recNo} (${recordType}) kaydı oluşturuldu.`);
     }
 
-    function clearPatientForm() {
-      currentPatientId = null;
-      ["patientName","patientPhone","patientTc","patientNote"].forEach(id => document.getElementById(id).value = "");
-      document.getElementById("patientSearchResults").style.display = "none";
-      document.getElementById("procSearch").value = "";
-      activeCategory = "Tümü";
-      quoteItems = [];
-      selectedTeeth.clear();
-      document.getElementById("adjPercent").value = 0;
-      document.getElementById("vatRate").value = String(getSettings().defaultVat);
-      document.getElementById("quoteStatus").value = "Teklif";
-      document.getElementById("quoteNoLabel").textContent = getQuoteNo();
-      document.getElementById("hoveredToothName").textContent = "Dişin Türkçe adını görmek için üzerine gelin";
-      renderTeeth();
-      renderCatalog();
-      renderQuote();
-      renderPatientHistory(null);
+    function clearForm(mode) {
+      if (mode === "exam") {
+        examItems = [];
+        ["examPatientName","examPatientPhone","examPatientTc","examPatientNote"].forEach(id => document.getElementById(id).value = "");
+        document.getElementById("examAdjPercent").value = 0;
+        document.getElementById("examPaidAmount").value = 0;
+        document.getElementById("examVatRate").value = String(getSettings().defaultVat);
+        document.getElementById("examSearchResults").style.display = "none";
+        renderItems("exam");
+      } else {
+        currentPatientId = null;
+        quoteItems = [];
+        selectedTeeth.clear();
+        ["patientName","patientPhone","patientTc","patientNote","procSearch"].forEach(id => document.getElementById(id).value = "");
+        document.getElementById("adjPercent").value = 0;
+        document.getElementById("vatRate").value = String(getSettings().defaultVat);
+        document.getElementById("quoteStatus").value = "Teklif";
+        document.getElementById("patientSearchResults").style.display = "none";
+        activeCategory = "Tümü";
+        renderTeeth(); renderCatalog("quote"); renderItems("quote"); renderPatientHistory(null);
+      }
+      applySettingsToUi();
     }
 
-    function clearItems() { quoteItems = []; renderQuote(); }
+    /* ================= RAPORLAMA MOTORU ================= */
+    function renderReports() {
+      const period = document.getElementById("reportPeriod").value;
+      const docFilter = document.getElementById("reportDoctorFilter").value || "Tümü";
+      const now = Date.now();
+      const daysMs = 86400000;
+      const cutoff = period === "week" ? now - 7 * daysMs :
+                     period === "month" ? now - 30 * daysMs :
+                     period === "year" ? now - 365 * daysMs : 0;
 
-    function newQuote() {
-      clearItems();
-      clearTeeth();
-      document.getElementById("adjPercent").value = 0;
-      document.getElementById("quoteNoLabel").textContent = getQuoteNo();
+      const records = [];
+      getPatients().forEach(p => {
+        (p.history || []).forEach(h => {
+          if ((h.recordType || "Teklif") !== "Muayene") return;
+          const ts = new Date(h.date).getTime() || 0;
+          if (ts < cutoff) return;
+          const doctor = h.doctor || "Belirtilmedi";
+          if (docFilter !== "Tümü" && doctor !== docFilter) return;
+          const grand = Number(h.totals?.grand || 0);
+          const paid = Number(h.payment?.paid || 0);
+          records.push({
+            date: h.date, quoteNo: h.quoteNo, doctor, patient: p.name,
+            itemsText: (h.items || []).map(i => `${i.name} (x${i.qty})`).join(", "),
+            method: h.payment?.method || "-", grand, paid, remaining: Math.max(0, grand - paid)
+          });
+        });
+      });
+
+      records.sort((a,b) => new Date(b.date) - new Date(a.date));
+      const totalBilled = records.reduce((s,r) => s + r.grand, 0);
+      const totalPaid = records.reduce((s,r) => s + r.paid, 0);
+      const totalDue = records.reduce((s,r) => s + r.remaining, 0);
+
+      document.getElementById("repExamCount").textContent = String(records.length);
+      document.getElementById("repTotalBilled").textContent = fmtMoney(totalBilled);
+      document.getElementById("repTotalPaid").textContent = fmtMoney(totalPaid);
+      document.getElementById("repTotalDue").textContent = fmtMoney(totalDue);
+
+      // Doktor özeti
+      const docMap = {};
+      records.forEach(r => {
+        if (!docMap[r.doctor]) docMap[r.doctor] = { count: 0, billed: 0, paid: 0, due: 0 };
+        docMap[r.doctor].count += 1;
+        docMap[r.doctor].billed += r.grand;
+        docMap[r.doctor].paid += r.paid;
+        docMap[r.doctor].due += r.remaining;
+      });
+      const docRows = Object.entries(docMap);
+      document.getElementById("reportDoctorSummaryBody").innerHTML = docRows.length
+        ? docRows.map(([dr, st]) => `
+            <tr>
+              <td><strong>${dr}</strong></td>
+              <td>${st.count}</td>
+              <td><strong>${fmtMoney(st.billed)}</strong></td>
+              <td style="color:var(--ok);"><strong>${fmtMoney(st.paid)}</strong></td>
+              <td style="color:${st.due>0?'var(--danger)':'var(--ok)'};"><strong>${fmtMoney(st.due)}</strong></td>
+            </tr>`).join("")
+        : `<tr><td colspan="5" style="text-align:center;color:var(--muted);">Seçili dönemde muayene kaydı yok.</td></tr>`;
+
+      document.getElementById("reportDetailsBody").innerHTML = records.length
+        ? records.map(r => `
+            <tr>
+              <td>${new Date(r.date).toLocaleDateString("tr-TR")}</td>
+              <td><strong>${r.quoteNo}</strong></td>
+              <td>${r.doctor}</td>
+              <td>${r.patient}</td>
+              <td>${r.itemsText}</td>
+              <td>${r.method}</td>
+              <td><strong>${fmtMoney(r.grand)}</strong></td>
+              <td style="color:var(--ok);">${fmtMoney(r.paid)}</td>
+              <td style="color:${r.remaining>0?'var(--danger)':'var(--ok)'};">${fmtMoney(r.remaining)}</td>
+            </tr>`).join("")
+        : `<tr><td colspan="9" style="text-align:center;color:var(--muted);">Seçili dönemde kayıt bulunamadı.</td></tr>`;
     }
 
     function exportBackup() {
       const payload = {
         exportedAt: new Date().toISOString(),
-        settings: getSettings(),
-        users: getUsers(),
-        patients: getPatients(),
-        catalog: getCatalog(),
-        seq: Number(localStorage.getItem(STORAGE_SEQ) || "1")
+        settings: getSettings(), users: getUsers(), doctors: getDoctors(),
+        patients: getPatients(), catalog: getCatalog(),
+        seq: Number(localStorage.getItem(STORAGE_SEQ) || "1"),
+        examSeq: Number(localStorage.getItem(STORAGE_EXAM_SEQ) || "1")
       };
       const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
-      const a = document.createElement("a");
-      a.href = URL.createObjectURL(blob);
-      a.download = "oraldent-yedek.json";
-      a.click();
+      const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "oraldent-yedek.json"; a.click();
     }
-
     function importBackup(e) {
-      const file = e.target.files[0];
-      if (!file) return;
+      const file = e.target.files[0]; if (!file) return;
       const reader = new FileReader();
       reader.onload = () => {
         try {
           const data = JSON.parse(reader.result);
           if (data.settings) saveJson(STORAGE_SETTINGS, data.settings);
           if (Array.isArray(data.users) && data.users.length) saveJson(STORAGE_USERS, data.users);
+          if (Array.isArray(data.doctors) && data.doctors.length) saveJson(STORAGE_DOCTORS, data.doctors);
           if (Array.isArray(data.patients)) saveJson(STORAGE_PATIENTS, data.patients);
           if (Array.isArray(data.catalog)) saveJson(STORAGE_CATALOG, data.catalog);
           if (data.seq) localStorage.setItem(STORAGE_SEQ, String(data.seq));
-          applySettingsToUi();
-          renderTeeth();
-          renderCatalog();
-          if (currentPatientId) selectPatient(currentPatientId);
+          if (data.examSeq) localStorage.setItem(STORAGE_EXAM_SEQ, String(data.examSeq));
+          applySettingsToUi(); renderDoctorSelects(); renderTeeth(); renderCatalog("quote"); renderCatalog("exam"); renderReports();
           alert("Yedek başarıyla yüklendi.");
         } catch { alert("Geçersiz JSON dosyası."); }
       };
@@ -1584,21 +1816,25 @@
     }
 
     window.addEventListener("beforeprint", () => {
-      document.getElementById("printQuoteNo").textContent = "Teklif No: " + document.getElementById("quoteNoLabel").textContent;
+      document.getElementById("printQuoteNo").textContent = "No: " + document.getElementById("quoteNoLabel").textContent;
       document.getElementById("printDate").textContent = "Tarih: " + new Date().toLocaleDateString("tr-TR");
     });
 
-    getUsers();
+    getUsers(); getDoctors();
     const initialSettings = getSettings();
     document.getElementById("vatRate").value = String(initialSettings.defaultVat);
-    if (getActiveSession()) {
-      document.getElementById("authOverlay").style.display = "none";
-    }
+    document.getElementById("examVatRate").value = String(initialSettings.defaultVat);
+    document.getElementById("examPayDate").value = new Date().toISOString().slice(0, 10);
+    if (getActiveSession()) document.getElementById("authOverlay").style.display = "none";
     updateActiveUserBadge();
     applySettingsToUi();
+    renderDoctorSelects();
     renderTeeth();
-    renderCatalog();
-    renderQuote();
+    renderCatalog("quote");
+    renderCatalog("exam");
+    renderItems("quote");
+    renderItems("exam");
+    renderReports();
   </script>
 </body>
 </html>
