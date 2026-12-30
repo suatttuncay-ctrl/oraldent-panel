@@ -46,6 +46,34 @@
       padding: 26px;
       box-shadow: 0 20px 50px rgba(0,0,0,0.28);
     }
+    .pass-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+    .pass-wrap input {
+      padding-right: 40px;
+    }
+    .eye-btn {
+      position: absolute;
+      right: 6px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 30px;
+      height: 30px;
+      padding: 0;
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 6px;
+    }
+    .eye-btn:hover {
+      background: #EEF6FB;
+      color: var(--navy);
+    }
     .remember-row {
       display: flex;
       align-items: center;
@@ -400,7 +428,10 @@
       </div>
       <div>
         <label for="loginPass">Şifre</label>
-        <input id="loginPass" type="password" required autocomplete="current-password" placeholder="••••••••" />
+        <div class="pass-wrap">
+          <input id="loginPass" type="password" required autocomplete="current-password" placeholder="••••••••" />
+          <button type="button" class="eye-btn" id="loginEyeBtn" aria-label="Şifreyi göster veya gizle" aria-pressed="false" onclick="togglePasswordVisibility('loginPass', this)">👁</button>
+        </div>
       </div>
       <label class="remember-row">
         <input id="rememberMe" type="checkbox" checked />
@@ -516,7 +547,10 @@
         </div>
         <div>
           <label for="newUserPass">Şifre</label>
-          <input id="newUserPass" type="password" placeholder="En az 4 karakter" />
+          <div class="pass-wrap">
+            <input id="newUserPass" type="password" placeholder="En az 4 karakter" />
+            <button type="button" class="eye-btn" id="newUserEyeBtn" aria-label="Şifreyi göster veya gizle" aria-pressed="false" onclick="togglePasswordVisibility('newUserPass', this)">👁</button>
+          </div>
         </div>
         <div>
           <label for="newUserRole">Yetki</label>
@@ -781,6 +815,15 @@
     let quoteItems = [];
     let currentPatientId = null;
 
+    function togglePasswordVisibility(inputId, btn) {
+      const input = document.getElementById(inputId);
+      if (!input) return;
+      const isHidden = input.type === "password";
+      input.type = isHidden ? "text" : "password";
+      btn.textContent = isHidden ? "🙈" : "👁";
+      btn.setAttribute("aria-pressed", String(isHidden));
+    }
+
     function loadJson(key, fallback) {
       try {
         const raw = localStorage.getItem(key);
@@ -824,7 +867,11 @@
       users.push({ username, pass, role });
       saveJson(STORAGE_USERS, users);
       document.getElementById("newUserName").value = "";
-      document.getElementById("newUserPass").value = "";
+      const newPassEl = document.getElementById("newUserPass");
+      newPassEl.value = "";
+      newPassEl.type = "password";
+      const newEyeBtn = document.getElementById("newUserEyeBtn");
+      if (newEyeBtn) { newEyeBtn.textContent = "👁"; newEyeBtn.setAttribute("aria-pressed", "false"); }
       renderUserList();
     }
 
@@ -867,7 +914,11 @@
     function logout() {
       sessionStorage.removeItem(SESSION_KEY);
       localStorage.removeItem(REMEMBER_KEY);
-      document.getElementById("loginPass").value = "";
+      const loginPassEl = document.getElementById("loginPass");
+      loginPassEl.value = "";
+      loginPassEl.type = "password";
+      const loginEyeBtn = document.getElementById("loginEyeBtn");
+      if (loginEyeBtn) { loginEyeBtn.textContent = "👁"; loginEyeBtn.setAttribute("aria-pressed", "false"); }
       document.getElementById("authOverlay").style.display = "flex";
       updateActiveUserBadge();
     }
