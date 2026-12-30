@@ -116,11 +116,11 @@
     button.active { outline: 2px solid var(--teal); background: #E6F7FB; color: var(--navy); }
 
     .container {
-      max-width: 1400px;
+      max-width: 1420px;
       margin: 18px auto;
       padding: 0 16px 40px;
       display: grid;
-      grid-template-columns: 1.18fr 0.82fr;
+      grid-template-columns: 1.2fr 0.8fr;
       gap: 16px;
     }
     @media (max-width: 1020px) { .container { grid-template-columns: 1fr; } }
@@ -176,7 +176,7 @@
     }
     .search-item:hover { background: #E9F6FA; }
 
-    /* Ekran Görüntüsüne Uyumlu FDI Odontogram */
+    /* Gerçekçi Diş Görseli + Etkileşimli Harita */
     .dentition-bar {
       display: flex;
       flex-wrap: wrap;
@@ -198,7 +198,77 @@
       align-items: center;
       gap: 8px;
       flex-wrap: wrap;
+      margin-bottom: 10px;
     }
+
+    .photo-chart-wrap {
+      position: relative;
+      width: 100%;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      background: #F5F7FA;
+      padding: 8px;
+    }
+    .photo-chart-stage {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      background: #FFFFFF;
+      border-radius: 10px;
+      overflow: hidden;
+    }
+    .photo-chart-stage img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center;
+      display: block;
+      user-select: none;
+      -webkit-user-drag: none;
+    }
+    .photo-hotspot {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      width: 5.2%;
+      height: 28%;
+      border: 1.5px solid rgba(10, 46, 92, 0.18);
+      background: rgba(255, 255, 255, 0.08);
+      border-radius: 8px;
+      padding: 0;
+      cursor: pointer;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      transition: background 0.12s ease, border-color 0.12s ease, transform 0.12s ease;
+    }
+    .photo-hotspot.lower { align-items: flex-start; }
+    .photo-hotspot:hover {
+      background: rgba(0, 168, 204, 0.22);
+      border-color: var(--teal-dark);
+      transform: translate(-50%, -50%) scale(1.04);
+      z-index: 3;
+    }
+    .photo-hotspot.selected {
+      background: rgba(0, 168, 204, 0.36);
+      border: 2px solid var(--navy);
+      box-shadow: 0 0 0 2px rgba(255,255,255,0.85) inset;
+      z-index: 4;
+    }
+    .hs-badge {
+      background: rgba(10, 46, 92, 0.88);
+      color: #fff;
+      font-size: 9px;
+      font-weight: 700;
+      padding: 1px 4px;
+      border-radius: 4px;
+      margin: 2px;
+      line-height: 1.2;
+    }
+    .photo-hotspot.selected .hs-badge {
+      background: var(--teal-dark);
+    }
+
     .arch-box {
       background: #FFFFFF;
       border: 1px solid var(--border);
@@ -218,7 +288,7 @@
     }
     .arch-row {
       display: grid;
-      gap: 4px;
+      gap: 5px;
       justify-content: center;
     }
     .occlusion-line {
@@ -238,44 +308,29 @@
       letter-spacing: 0.6px;
     }
     .tooth-btn {
-      padding: 4px 2px;
+      padding: 6px 2px;
       border-radius: 8px;
-      border: 1px solid transparent;
-      background: transparent;
+      border: 1px solid #CBD9E6;
+      background: #FFFFFF;
       color: var(--navy);
       display: flex;
       flex-direction: column;
       align-items: center;
       gap: 2px;
       font-size: 10px;
-      transition: transform 0.12s ease, background 0.12s ease;
     }
-    .tooth-btn:hover {
-      background: #F1F8FC;
-      border-color: #B7D8E8;
-      transform: translateY(-1px);
-    }
-    .tooth-btn.selected {
-      background: #DDF5FA;
-      border-color: var(--teal-dark);
-    }
-    .tooth-num { font-size: 10px; font-weight: 700; color: var(--muted); }
+    .tooth-btn:hover { background: #F1F8FC; border-color: var(--teal); }
+    .tooth-btn.selected { background: #DDF5FA; border-color: var(--teal-dark); }
+    .tooth-num { font-size: 11px; font-weight: 800; color: var(--navy); }
     .tooth-name-mini {
-      font-size: 8px;
+      font-size: 8.5px;
       line-height: 1.05;
       color: var(--muted);
-      max-width: 44px;
+      max-width: 58px;
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;
     }
-    .tooth-btn.selected .tooth-num,
-    .tooth-btn.selected .tooth-name-mini { color: var(--navy); font-weight: 800; }
-    .tooth-btn svg { width: 26px; height: 42px; overflow: visible; }
-    .tooth-btn .crown { fill: #FFFFFF; stroke: #294663; stroke-width: 1.4; }
-    .tooth-btn .root { fill: #F4F8FB; stroke: #5E7891; stroke-width: 1.2; }
-    .tooth-btn.selected .crown { fill: #00A8CC; stroke: #0A2E5C; }
-    .tooth-btn.selected .root { fill: #69D4EA; stroke: #0A2E5C; }
 
     /* Katalog */
     .cats { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
@@ -420,7 +475,7 @@
           <input id="cfgPrefix" />
         </div>
         <div>
-          <label for="cfgShowMiniNames">Şemada Kısa İsim</label>
+          <label for="cfgShowMiniNames">Kısa Diş İsmi</label>
           <select id="cfgShowMiniNames">
             <option value="1">Göster</option>
             <option value="0">Gizle</option>
@@ -504,6 +559,7 @@
         </div>
       </section>
 
+      <!-- Gerçekçi Diş Görselli Odontogram -->
       <section class="card no-print">
         <div class="dentition-bar">
           <h2 style="margin:0">
@@ -528,21 +584,38 @@
           <strong id="hoveredToothName">Dişin Türkçe adını görmek için üzerine gelin</strong>
         </div>
 
-        <div class="arch-box">
-          <div class="arch-headers">
-            <span id="upperRightLabel">SAĞ ÜST ÇENE (18–11)</span>
-            <span>ÜST ÇENE ARKI</span>
-            <span id="upperLeftLabel">SOL ÜST ÇENE (21–28)</span>
+        <!-- Yetişkin İçin Gerçekçi Fotoğraflı Şema -->
+        <div id="adultPhotoChart" class="photo-chart-wrap">
+          <div class="arch-headers" style="padding:0 4px;">
+            <span>SAĞ ÜST ÇENE (18–11)</span>
+            <span>GERÇEKÇİ ANATOMİK ŞEMA</span>
+            <span>SOL ÜST ÇENE (21–28)</span>
           </div>
-          <div id="upperArch" class="arch-row"></div>
+          <div class="photo-chart-stage" id="photoStage">
+            <img src="./teeth-chart.png" alt="Gerçekçi İnsan Diş Anatomisi" onerror="this.style.opacity='0.18'" />
+            <div id="photoHotspots"></div>
+          </div>
+          <div class="arch-headers" style="padding:6px 4px 0;">
+            <span>SAĞ ALT ÇENE (48–41)</span>
+            <span>OKLÜZYON HATTI</span>
+            <span>SOL ALT ÇENE (31–38)</span>
+          </div>
+        </div>
 
+        <!-- Süt Dişleri (51-85) -->
+        <div id="primaryBox" class="arch-box" style="display:none;">
+          <div class="arch-headers">
+            <span>SAĞ ÜST SÜT (55–51)</span>
+            <span>SÜT DİŞLERİ ÜST ÇENE</span>
+            <span>SOL ÜST SÜT (61–65)</span>
+          </div>
+          <div id="upperPrimary" class="arch-row"></div>
           <div class="occlusion-line"><span>OKLÜZYON / KAPANIŞ HATTI</span></div>
-
-          <div id="lowerArch" class="arch-row"></div>
+          <div id="lowerPrimary" class="arch-row"></div>
           <div class="arch-headers" style="margin-top:8px;margin-bottom:0;">
-            <span id="lowerRightLabel">SAĞ ALT ÇENE (48–41)</span>
-            <span>ALT ÇENE ARKI</span>
-            <span id="lowerLeftLabel">SOL ALT ÇENE (31–38)</span>
+            <span>SAĞ ALT SÜT (85–81)</span>
+            <span>SÜT DİŞLERİ ALT ÇENE</span>
+            <span>SOL ALT SÜT (71–75)</span>
           </div>
         </div>
       </section>
@@ -678,10 +751,6 @@
     };
 
     const TOOTH_SHORT = {
-      11:"Orta Kesici",12:"Yan Kesici",13:"Kanin",14:"1. Premolar",15:"2. Premolar",16:"1. Molar",17:"2. Molar",18:"20 Yaş",
-      21:"Orta Kesici",22:"Yan Kesici",23:"Kanin",24:"1. Premolar",25:"2. Premolar",26:"1. Molar",27:"2. Molar",28:"20 Yaş",
-      31:"Orta Kesici",32:"Yan Kesici",33:"Kanin",34:"1. Premolar",35:"2. Premolar",36:"1. Molar",37:"2. Molar",38:"20 Yaş",
-      41:"Orta Kesici",42:"Yan Kesici",43:"Kanin",44:"1. Premolar",45:"2. Premolar",46:"1. Molar",47:"2. Molar",48:"20 Yaş",
       51:"Süt Kesici",52:"Süt Yan",53:"Süt Kanin",54:"1. Süt Azı",55:"2. Süt Azı",
       61:"Süt Kesici",62:"Süt Yan",63:"Süt Kanin",64:"1. Süt Azı",65:"2. Süt Azı",
       71:"Süt Kesici",72:"Süt Yan",73:"Süt Kanin",74:"1. Süt Azı",75:"2. Süt Azı",
@@ -738,9 +807,7 @@
       document.getElementById("settingsModal").classList.add("open");
     }
 
-    function closeSettings() {
-      document.getElementById("settingsModal").classList.remove("open");
-    }
+    function closeSettings() { document.getElementById("settingsModal").classList.remove("open"); }
 
     function saveSettings() {
       const prev = getSettings();
@@ -803,66 +870,57 @@
       dentitionMode = mode;
       document.getElementById("tabAdult").classList.toggle("active", mode === "adult");
       document.getElementById("tabPrimary").classList.toggle("active", mode === "primary");
-      if (mode === "adult") {
-        document.getElementById("upperRightLabel").textContent = "SAĞ ÜST ÇENE (18–11)";
-        document.getElementById("upperLeftLabel").textContent = "SOL ÜST ÇENE (21–28)";
-        document.getElementById("lowerRightLabel").textContent = "SAĞ ALT ÇENE (48–41)";
-        document.getElementById("lowerLeftLabel").textContent = "SOL ALT ÇENE (31–38)";
-      } else {
-        document.getElementById("upperRightLabel").textContent = "SAĞ ÜST SÜT (55–51)";
-        document.getElementById("upperLeftLabel").textContent = "SOL ÜST SÜT (61–65)";
-        document.getElementById("lowerRightLabel").textContent = "SAĞ ALT SÜT (85–81)";
-        document.getElementById("lowerLeftLabel").textContent = "SOL ALT SÜT (71–75)";
-      }
+      document.getElementById("adultPhotoChart").style.display = mode === "adult" ? "block" : "none";
+      document.getElementById("primaryBox").style.display = mode === "primary" ? "block" : "none";
       renderTeeth();
     }
 
-    function anatomicalSvg(code, isLower, isPrimary) {
-      const last = code % 10;
-      const flip = isLower ? 'transform="translate(0,42) scale(1,-1)"' : '';
-      let roots = '<path class="root" d="M9 17 C9 8, 12 3, 13 3 C14 3, 17 8, 17 17 Z"/>';
-      let crown = '<path class="crown" d="M6 17 Q13 14 20 17 L19 35 Q13 38 7 35 Z"/>';
-
-      if (last === 3 && !isPrimary) {
-        roots = '<path class="root" d="M9 17 C10 5, 13 2, 13 2 C13 2, 16 5, 17 17 Z"/>';
-        crown = '<path class="crown" d="M6 18 L13 12 L20 18 L18 35 Q13 38 8 35 Z"/>';
-      } else if ((last === 4 || last === 5) && !isPrimary) {
-        roots = '<path class="root" d="M8 17 L10 5 L13 12 L16 5 L18 17 Z"/>';
-        crown = '<path class="crown" d="M5 17 Q13 12 21 17 L20 36 Q13 39 6 36 Z"/>';
-      } else if (last >= 6 || (isPrimary && last >= 4)) {
-        roots = '<path class="root" d="M6 17 L8 4 L12 13 L13 4 L14 13 L18 4 L20 17 Z"/>';
-        crown = '<path class="crown" d="M4 17 Q13 12 22 17 L21 36 Q13 39 5 36 Z"/>';
-      }
-
-      return `<svg viewBox="0 0 26 42"><g ${flip}>${roots}${crown}</g></svg>`;
-    }
-
     function renderTeeth() {
-      const s = getSettings();
-      const arch = ARCHES[dentitionMode];
-      const isPrimary = dentitionMode === "primary";
+      // Yetişkin: gerçekçi diş görseli üzerine 16 üst + 16 alt tıklanabilir alan
+      const hsContainer = document.getElementById("photoHotspots");
+      const upper = ARCHES.adult.upper;
+      const lower = ARCHES.adult.lower;
+      const startX = 10.2;
+      const stepX = 5.3;
 
-      const renderRow = (elId, codes, isLower) => {
+      const upperHtml = upper.map((c, idx) => {
+        const left = startX + idx * stepX;
+        const active = selectedTeeth.has(c) ? "selected" : "";
+        const label = TOOTH_NAMES[c];
+        return `<button type="button" class="photo-hotspot ${active}" style="left:${left}%; top:31%;"
+          title="${c} - ${label}"
+          onmouseenter="document.getElementById('hoveredToothName').textContent='${c} · ${label}'"
+          onclick="toggleTooth(${c})"><span class="hs-badge">${c}</span></button>`;
+      }).join("");
+
+      const lowerHtml = lower.map((c, idx) => {
+        const left = startX + idx * stepX;
+        const active = selectedTeeth.has(c) ? "selected" : "";
+        const label = TOOTH_NAMES[c];
+        return `<button type="button" class="photo-hotspot lower ${active}" style="left:${left}%; top:69%;"
+          title="${c} - ${label}"
+          onmouseenter="document.getElementById('hoveredToothName').textContent='${c} · ${label}'"
+          onclick="toggleTooth(${c})"><span class="hs-badge">${c}</span></button>`;
+      }).join("");
+
+      hsContainer.innerHTML = upperHtml + lowerHtml;
+
+      // Süt dişleri
+      const s = getSettings();
+      const renderPrimaryRow = (elId, codes) => {
         const el = document.getElementById(elId);
-        el.style.gridTemplateColumns = `repeat(${codes.length}, minmax(34px, 1fr))`;
+        el.style.gridTemplateColumns = `repeat(${codes.length}, minmax(40px, 1fr))`;
         el.innerHTML = codes.map(c => {
           const active = selectedTeeth.has(c) ? "selected" : "";
-          const fullName = TOOTH_NAMES[c] || ("Diş " + c);
-          const shortName = s.showMiniNames ? `<span class="tooth-name-mini">${TOOTH_SHORT[c] || ""}</span>` : "";
-          const svg = anatomicalSvg(c, isLower, isPrimary);
-          const body = isLower
-            ? `<span class="tooth-num">${c}</span>${shortName}${svg}`
-            : `<span class="tooth-num">${c}</span>${svg}${shortName}`;
-          return `
-            <button type="button" class="tooth-btn ${active}" title="${c} - ${fullName}"
-              onmouseenter="document.getElementById('hoveredToothName').textContent='${c} · ${fullName}'"
-              onclick="toggleTooth(${c})">
-              ${body}
-            </button>`;
+          const fullName = TOOTH_NAMES[c];
+          const shortName = s.showMiniNames ? `<span class="tooth-name-mini">${TOOTH_SHORT[c]}</span>` : "";
+          return `<button type="button" class="tooth-btn ${active}" title="${c} - ${fullName}"
+            onmouseenter="document.getElementById('hoveredToothName').textContent='${c} · ${fullName}'"
+            onclick="toggleTooth(${c})"><span class="tooth-num">${c}</span>${shortName}</button>`;
         }).join("");
       };
-      renderRow("upperArch", arch.upper, false);
-      renderRow("lowerArch", arch.lower, true);
+      renderPrimaryRow("upperPrimary", ARCHES.primary.upper);
+      renderPrimaryRow("lowerPrimary", ARCHES.primary.lower);
 
       const arr = Array.from(selectedTeeth).sort((a,b) => a - b);
       document.getElementById("selectedCount").textContent = arr.length;
