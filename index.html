@@ -27,6 +27,33 @@
       line-height: 1.45;
     }
 
+    /* Giriş Kilidi */
+    .auth-overlay {
+      position: fixed;
+      inset: 0;
+      background: linear-gradient(135deg, #071D3B 0%, #0A2E5C 55%, #007E99 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 999;
+    }
+    .auth-card {
+      width: 100%;
+      max-width: 390px;
+      background: #fff;
+      border-radius: 16px;
+      padding: 26px;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.28);
+    }
+    .auth-error {
+      color: var(--danger);
+      font-size: 12px;
+      font-weight: 600;
+      margin-top: 8px;
+      min-height: 18px;
+    }
+
     header {
       background: var(--navy);
       color: #fff;
@@ -40,11 +67,9 @@
       top: 0;
       z-index: 20;
     }
-
     .brand { display: flex; align-items: center; gap: 12px; }
     .brand-title { font-size: 18px; font-weight: 700; letter-spacing: 0.4px; }
     .brand-sub { font-size: 12px; opacity: 0.85; }
-
     .toolbar { display: flex; flex-wrap: wrap; gap: 8px; }
 
     button {
@@ -68,11 +93,11 @@
     button.active { outline: 2px solid var(--teal); background: #E6F7FB; color: var(--navy); }
 
     .container {
-      max-width: 1380px;
+      max-width: 1400px;
       margin: 18px auto;
       padding: 0 16px 40px;
       display: grid;
-      grid-template-columns: 1.15fr 0.85fr;
+      grid-template-columns: 1.18fr 0.82fr;
       gap: 16px;
     }
     @media (max-width: 1020px) { .container { grid-template-columns: 1fr; } }
@@ -128,38 +153,83 @@
     }
     .search-item:hover { background: #E9F6FA; }
 
+    /* Anatomik Odontogram */
     .dentition-bar {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
       gap: 8px;
-      margin-bottom: 10px;
+      margin-bottom: 8px;
     }
-    .dentition-actions { display: flex; flex-wrap: wrap; gap: 6px; }
-    .arch-label { font-size: 11px; color: var(--muted); font-weight: 700; margin: 6px 0 4px; text-transform: uppercase; }
+    .dentition-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+    .tooth-info-strip {
+      background: #EEF6FB;
+      border: 1px solid #CFE3F0;
+      color: var(--navy);
+      border-radius: 8px;
+      padding: 7px 10px;
+      font-size: 12px;
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .arch-box {
+      position: relative;
+      background: linear-gradient(180deg, #F8FBFD 0%, #F1F6FA 100%);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 8px;
+      margin-top: 8px;
+    }
+    .arch-title {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--muted);
+      text-transform: uppercase;
+      margin-bottom: 6px;
+      display: flex;
+      justify-content: space-between;
+    }
     .arch-row {
       display: grid;
-      grid-template-columns: repeat(16, minmax(28px, 1fr));
-      gap: 4px;
-      overflow-x: auto;
-      padding-bottom: 4px;
+      gap: 3px;
+      align-items: end;
+    }
+    .arch-row.lower { align-items: start; }
+    .midline {
+      height: 1px;
+      background: repeating-linear-gradient(to right, #9BB3C9 0 5px, transparent 5px 10px);
+      margin: 8px 0;
     }
     .tooth-btn {
-      padding: 4px 2px;
-      border-radius: 6px;
-      border: 1px solid var(--border);
-      background: #F9FBFD;
+      padding: 4px 1px;
+      border-radius: 8px;
+      border: 1px solid #CBD9E6;
+      background: #FFFFFF;
       color: var(--navy);
       display: flex;
       flex-direction: column;
       align-items: center;
       gap: 2px;
       font-size: 10px;
+      transition: transform 0.12s ease, background 0.12s ease;
     }
-    .tooth-btn.selected { background: var(--teal); color: #fff; border-color: var(--navy); }
-    .tooth-btn svg { width: 18px; height: 22px; }
+    .tooth-btn:hover { transform: translateY(-2px); border-color: var(--teal); }
+    .tooth-btn.selected {
+      background: #DDF5FA;
+      border-color: var(--teal-dark);
+      box-shadow: inset 0 0 0 1px var(--teal-dark);
+    }
+    .tooth-btn svg { width: 22px; height: 34px; overflow: visible; }
+    .tooth-btn .crown { fill: #FFFFFF; stroke: #294663; stroke-width: 1.5; }
+    .tooth-btn .root { fill: #E7EEF4; stroke: #4A6580; stroke-width: 1.3; }
+    .tooth-btn.selected .crown { fill: #00A8CC; stroke: #0A2E5C; }
+    .tooth-btn.selected .root { fill: #007E99; stroke: #0A2E5C; }
+    .tooth-btn.selected span { color: var(--navy); font-weight: 800; }
 
+    /* Katalog */
     .cats { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
     .catalog-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(195px, 1fr)); gap: 8px; }
     .proc-btn {
@@ -177,10 +247,13 @@
     .proc-name { font-size: 13px; font-weight: 700; color: var(--navy); }
     .proc-meta { font-size: 11px; color: var(--muted); display: flex; justify-content: space-between; }
 
+    /* Teklif Tablosu */
     table { width: 100%; border-collapse: collapse; font-size: 13px; }
-    th, td { border-bottom: 1px solid var(--border); padding: 7px 6px; text-align: left; vertical-align: middle; }
+    th, td { border-bottom: 1px solid var(--border); padding: 7px 5px; text-align: left; vertical-align: middle; }
     th { font-size: 11px; color: var(--muted); text-transform: uppercase; }
     td input[type="number"] { width: 92px; padding: 5px 7px; }
+    .price-cell { display: flex; align-items: center; gap: 4px; }
+    .save-price-btn { padding: 5px 7px; font-size: 11px; background: var(--navy); }
 
     .totals {
       margin-top: 12px;
@@ -222,7 +295,7 @@
 
     .print-header { display: none; }
     @media print {
-      header, .no-print, .toolbar, .search-results { display: none !important; }
+      header, .no-print, .toolbar, .search-results, .auth-overlay { display: none !important; }
       body { background: #fff; }
       .container { display: block; max-width: 100%; margin: 0; padding: 0; }
       .card { border: none; box-shadow: none; padding: 8px 0; }
@@ -238,6 +311,36 @@
   </style>
 </head>
 <body>
+  <!-- Kullanıcı Adı ve Şifre Ekranı -->
+  <div id="authOverlay" class="auth-overlay">
+    <form class="auth-card" onsubmit="handleLogin(event)">
+      <div class="brand" style="margin-bottom:16px;">
+        <svg width="42" height="42" viewBox="0 0 64 64" aria-label="ORALDENT Logo">
+          <path d="M32 4 L55 13 V31 C55 46 45 56 32 60 C19 56 9 46 9 31 V13 Z" fill="#00A8CC"/>
+          <path d="M32 4 L55 13 V31 C55 46 45 56 32 60 Z" fill="#072244" opacity="0.55"/>
+          <path d="M23 23 C23 19 28 19 32 21 C36 19 41 19 41 23 C41 30 38 35 36 44 C35 46 33 45 32 39 C31 45 29 46 28 44 C26 35 23 30 23 23 Z" fill="#fff"/>
+        </svg>
+        <div>
+          <div style="font-size:18px;font-weight:800;color:var(--navy)">ORALDENT Panel Giriş</div>
+          <div style="font-size:12px;color:var(--muted)">Klinik fiyat ve hasta takip sistemi</div>
+        </div>
+      </div>
+      <div style="margin-bottom:10px;">
+        <label for="loginUser">Kullanıcı Adı</label>
+        <input id="loginUser" required autocomplete="username" placeholder="oraldent" />
+      </div>
+      <div>
+        <label for="loginPass">Şifre</label>
+        <input id="loginPass" type="password" required autocomplete="current-password" placeholder="••••••••" />
+      </div>
+      <div id="authError" class="auth-error"></div>
+      <button type="submit" style="width:100%;margin-top:6px;">Giriş Yap</button>
+      <div style="font-size:11px;color:var(--muted);margin-top:12px;">
+        Varsayılan giriş: <strong>oraldent</strong> / <strong>Oraldent2026!</strong> (kod içinden değiştirebilirsiniz)
+      </div>
+    </form>
+  </div>
+
   <header>
     <div class="brand">
       <svg width="42" height="42" viewBox="0 0 64 64" aria-label="ORALDENT Logo">
@@ -257,6 +360,7 @@
       <button class="secondary" onclick="document.getElementById('backupInput').click()">Yedek Yükle</button>
       <input id="backupInput" type="file" accept="application/json" style="display:none" onchange="importBackup(event)" />
       <button onclick="window.print()">Yazdır / PDF</button>
+      <button class="danger" onclick="logout()">Çıkış</button>
     </div>
   </header>
 
@@ -295,7 +399,7 @@
       <section class="card no-print">
         <div class="dentition-bar">
           <h2 style="margin:0">
-            <span>Diş Şeması — Seçili: <strong id="selectedCount">0</strong> diş</span>
+            <span>Anatomik Diş Şeması — Seçili: <strong id="selectedCount">0</strong> diş</span>
           </h2>
           <div style="display:flex; gap:6px; flex-wrap:wrap;">
             <button class="ghost active" id="tabAdult" onclick="setDentition('adult')">Yetişkin (11–48)</button>
@@ -308,11 +412,18 @@
           <button class="ghost" onclick="selectPreset('front')">Ön Bölge</button>
           <button class="danger" onclick="clearTeeth()">Seçimi Temizle</button>
         </div>
-        <div id="selectedTeethText" style="font-size:12px; color:var(--muted); margin:8px 0;">Henüz diş seçilmedi.</div>
-        <div class="arch-label">Üst Çene</div>
-        <div id="upperArch" class="arch-row"></div>
-        <div class="arch-label">Alt Çene</div>
-        <div id="lowerArch" class="arch-row"></div>
+        <div class="tooth-info-strip">
+          <span id="selectedTeethText">Henüz diş seçilmedi.</span>
+          <strong id="hoveredToothName">Diş üzerine gelin</strong>
+        </div>
+
+        <div class="arch-box">
+          <div class="arch-title"><span>Üst Çene (Sağ 18–11</span><span>21–28 Sol)</span></div>
+          <div id="upperArch" class="arch-row"></div>
+          <div class="midline"></div>
+          <div id="lowerArch" class="arch-row lower"></div>
+          <div class="arch-title" style="margin-top:6px;margin-bottom:0;"><span>Alt Çene (Sağ 48–41</span><span>31–38 Sol)</span></div>
+        </div>
       </section>
 
       <section class="card no-print">
@@ -347,7 +458,7 @@
 
       <section class="card">
         <h2>
-          <span>Seçilen İşlemler</span>
+          <span>Operasyon Teklifi</span>
           <button class="ghost no-print" onclick="clearItems()">Listeyi Boşalt</button>
         </h2>
         <table>
@@ -355,7 +466,7 @@
             <tr>
               <th>İşlem / Diş</th>
               <th>Adet</th>
-              <th>Birim (₺)</th>
+              <th>Birim Fiyat (₺)</th>
               <th>Tutar</th>
               <th class="no-print"></th>
             </tr>
@@ -407,6 +518,11 @@
   </main>
 
   <script>
+    // Giriş bilgileri (SHA-256 yerine basit örnek; yayın öncesi değiştirin)
+    const AUTH_USER = "oraldent";
+    const AUTH_PASS = "Oraldent2026!";
+    const SESSION_KEY = "oraldent_auth_v1";
+
     const STORAGE_PATIENTS = "oraldent_patients_v1";
     const STORAGE_CATALOG  = "oraldent_catalog_v1";
     const STORAGE_SEQ      = "oraldent_quote_seq_v1";
@@ -421,6 +537,17 @@
       { id: 7, cat: "İmplant", name: "Dental İmplant (Cerrahi)", price: 24000 },
       { id: 8, cat: "Estetik", name: "Ofis Tipi Beyazlatma", price: 9000 }
     ];
+
+    const TOOTH_NAMES = {
+      11:"Sağ Üst Orta Kesici",12:"Sağ Üst Yan Kesici",13:"Sağ Üst Kanin",14:"Sağ Üst 1. Küçük Azı",15:"Sağ Üst 2. Küçük Azı",16:"Sağ Üst 1. Büyük Azı",17:"Sağ Üst 2. Büyük Azı",18:"Sağ Üst 3. Büyük Azı (20 Yaş)",
+      21:"Sol Üst Orta Kesici",22:"Sol Üst Yan Kesici",23:"Sol Üst Kanin",24:"Sol Üst 1. Küçük Azı",25:"Sol Üst 2. Küçük Azı",26:"Sol Üst 1. Büyük Azı",27:"Sol Üst 2. Büyük Azı",28:"Sol Üst 3. Büyük Azı (20 Yaş)",
+      31:"Sol Alt Orta Kesici",32:"Sol Alt Yan Kesici",33:"Sol Alt Kanin",34:"Sol Alt 1. Küçük Azı",35:"Sol Alt 2. Küçük Azı",36:"Sol Alt 1. Büyük Azı",37:"Sol Alt 2. Büyük Azı",38:"Sol Alt 3. Büyük Azı (20 Yaş)",
+      41:"Sağ Alt Orta Kesici",42:"Sağ Alt Yan Kesici",43:"Sağ Alt Kanin",44:"Sağ Alt 1. Küçük Azı",45:"Sağ Alt 2. Küçük Azı",46:"Sağ Alt 1. Büyük Azı",47:"Sağ Alt 2. Büyük Azı",48:"Sağ Alt 3. Büyük Azı (20 Yaş)",
+      51:"Sağ Üst Süt Orta Kesici",52:"Sağ Üst Süt Yan Kesici",53:"Sağ Üst Süt Kanin",54:"Sağ Üst Süt 1. Azı",55:"Sağ Üst Süt 2. Azı",
+      61:"Sol Üst Süt Orta Kesici",62:"Sol Üst Süt Yan Kesici",63:"Sol Üst Süt Kanin",64:"Sol Üst Süt 1. Azı",65:"Sol Üst Süt 2. Azı",
+      71:"Sol Alt Süt Orta Kesici",72:"Sol Alt Süt Yan Kesici",73:"Sol Alt Süt Kanin",74:"Sol Alt Süt 1. Azı",75:"Sol Alt Süt 2. Azı",
+      81:"Sağ Alt Süt Orta Kesici",82:"Sağ Alt Süt Yan Kesici",83:"Sağ Alt Süt Kanin",84:"Sağ Alt Süt 1. Azı",85:"Sağ Alt Süt 2. Azı"
+    };
 
     const ARCHES = {
       adult: {
@@ -438,6 +565,25 @@
     let selectedTeeth = new Set();
     let quoteItems = [];
     let currentPatientId = null;
+
+    function handleLogin(e) {
+      e.preventDefault();
+      const u = document.getElementById("loginUser").value.trim();
+      const p = document.getElementById("loginPass").value;
+      if (u === AUTH_USER && p === AUTH_PASS) {
+        sessionStorage.setItem(SESSION_KEY, "1");
+        document.getElementById("authOverlay").style.display = "none";
+        document.getElementById("authError").textContent = "";
+      } else {
+        document.getElementById("authError").textContent = "Kullanıcı adı veya şifre hatalı.";
+      }
+    }
+
+    function logout() {
+      sessionStorage.removeItem(SESSION_KEY);
+      document.getElementById("loginPass").value = "";
+      document.getElementById("authOverlay").style.display = "flex";
+    }
 
     function loadJson(key, fallback) {
       try {
@@ -463,29 +609,44 @@
       renderTeeth();
     }
 
-    function toothSvg(code) {
+    function anatomicalSvg(code, isLower) {
       const last = code % 10;
-      if (last >= 6) {
-        return `<svg viewBox="0 0 24 28"><path d="M4 5 Q12 1 20 5 L21 15 L17 26 L13 18 L12 26 L11 18 L7 26 L3 15 Z" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>`;
+      const flip = isLower ? 'transform="translate(0,34) scale(1,-1)"' : '';
+      let roots = '<path class="root" d="M8 14 C8 6, 11 2, 12 2 C13 2, 16 6, 16 14 Z"/>';
+      let crown = '<path class="crown" d="M5 14 Q12 11 19 14 L18 28 Q12 31 6 28 Z"/>';
+
+      if (last === 3) {
+        roots = '<path class="root" d="M8 14 C9 4, 12 1, 12 1 C12 1, 15 4, 16 14 Z"/>';
+        crown = '<path class="crown" d="M5 15 L12 10 L19 15 L17 28 Q12 31 7 28 Z"/>';
+      } else if (last === 4 || last === 5) {
+        roots = '<path class="root" d="M7 14 L9 4 L12 10 L15 4 L17 14 Z"/>';
+        crown = '<path class="crown" d="M4 14 Q12 10 20 14 L19 29 Q12 32 5 29 Z"/>';
+      } else if (last >= 6) {
+        roots = '<path class="root" d="M5 14 L7 3 L11 11 L12 3 L13 11 L17 3 L19 14 Z"/>';
+        crown = '<path class="crown" d="M3 14 Q12 10 21 14 L20 29 Q12 32 4 29 Z"/>';
       }
-      if (last >= 4) {
-        return `<svg viewBox="0 0 24 28"><path d="M5 5 Q12 2 19 5 L18 15 L15 26 L12 19 L9 26 L6 15 Z" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>`;
-      }
-      return `<svg viewBox="0 0 24 28"><path d="M6 4 Q12 1 18 4 L17 15 L12 27 L7 15 Z" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>`;
+
+      return `<svg viewBox="0 0 24 34"><g ${flip}>${roots}${crown}</g></svg>`;
     }
 
     function renderTeeth() {
       const arch = ARCHES[dentitionMode];
-      const renderRow = (elId, codes) => {
+      const renderRow = (elId, codes, isLower) => {
         const el = document.getElementById(elId);
         el.style.gridTemplateColumns = `repeat(${codes.length}, minmax(28px, 1fr))`;
         el.innerHTML = codes.map(c => {
           const active = selectedTeeth.has(c) ? "selected" : "";
-          return `<button type="button" class="tooth-btn ${active}" onclick="toggleTooth(${c})">${toothSvg(c)}<span>${c}</span></button>`;
+          const label = TOOTH_NAMES[c] || ("Diş " + c);
+          return `
+            <button type="button" class="tooth-btn ${active}" title="${c} - ${label}"
+              onmouseenter="document.getElementById('hoveredToothName').textContent='${c} · ${label}'"
+              onclick="toggleTooth(${c})">
+              ${isLower ? `<span>${c}</span>${anatomicalSvg(c, true)}` : `${anatomicalSvg(c, false)}<span>${c}</span>`}
+            </button>`;
         }).join("");
       };
-      renderRow("upperArch", arch.upper);
-      renderRow("lowerArch", arch.lower);
+      renderRow("upperArch", arch.upper, false);
+      renderRow("lowerArch", arch.lower, true);
 
       const arr = Array.from(selectedTeeth).sort((a,b) => a - b);
       document.getElementById("selectedCount").textContent = arr.length;
@@ -552,8 +713,21 @@
       if (!item) return;
       const teeth = Array.from(selectedTeeth).sort((a,b) => a - b);
       const qty = teeth.length > 0 ? teeth.length : 1;
-      quoteItems.push({ name: item.name, teeth, qty, unitPrice: item.price });
+      quoteItems.push({ catalogId: item.id, name: item.name, teeth, qty, unitPrice: item.price });
       renderQuote();
+    }
+
+    function syncCatalogPrice(index) {
+      const it = quoteItems[index];
+      if (!it) return;
+      const cat = getCatalog();
+      const idx = cat.findIndex(c => c.id === it.catalogId || c.name === it.name);
+      if (idx >= 0) {
+        cat[idx].price = Number(it.unitPrice) || 0;
+        saveJson(STORAGE_CATALOG, cat);
+        renderCatalog();
+        alert(`"${it.name}" katalog fiyatı ${fmtMoney(it.unitPrice)} olarak güncellendi.`);
+      }
     }
 
     function renderQuote() {
@@ -567,8 +741,13 @@
               <strong>${it.name}</strong>
               ${it.teeth.length ? `<div style="font-size:11px; color:var(--teal-dark)">Diş: ${it.teeth.join(", ")}</div>` : ""}
             </td>
-            <td><input type="number" min="1" value="${it.qty}" onchange="quoteItems[${i}].qty=Math.max(1,Number(this.value)||1);renderTotals()" style="width:62px" /></td>
-            <td><input type="number" min="0" step="50" value="${it.unitPrice}" onchange="quoteItems[${i}].unitPrice=Math.max(0,Number(this.value)||0);renderTotals()" /></td>
+            <td><input type="number" min="1" value="${it.qty}" onchange="quoteItems[${i}].qty=Math.max(1,Number(this.value)||1);renderQuote()" style="width:58px" /></td>
+            <td>
+              <div class="price-cell">
+                <input type="number" min="0" step="50" value="${it.unitPrice}" onchange="quoteItems[${i}].unitPrice=Math.max(0,Number(this.value)||0);renderQuote()" />
+                <button type="button" class="save-price-btn no-print" title="Katalog fiyatını da güncelle" onclick="syncCatalogPrice(${i})">Kaydet</button>
+              </div>
+            </td>
             <td><strong>${fmtMoney(it.qty * it.unitPrice)}</strong></td>
             <td class="no-print"><button type="button" class="danger" onclick="quoteItems.splice(${i},1);renderQuote()">×</button></td>
           </tr>
@@ -754,6 +933,9 @@
       document.getElementById("printDate").textContent = "Tarih: " + new Date().toLocaleDateString("tr-TR");
     });
 
+    if (sessionStorage.getItem(SESSION_KEY) === "1") {
+      document.getElementById("authOverlay").style.display = "none";
+    }
     document.getElementById("quoteNoLabel").textContent = getQuoteNo();
     renderTeeth();
     renderCatalog();
