@@ -1,1 +1,763 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ORALDENT — Fiyat Hesaplama ve Hasta Takip Paneli</title>
+  <style>
+    :root {
+      --navy: #0A2E5C;
+      --teal: #00A8CC;
+      --teal-dark: #007E99;
+      --bg: #F3F7FA;
+      --card: #FFFFFF;
+      --text: #162232;
+      --muted: #5D7085;
+      --border: #DCE5EE;
+      --danger: #B8293D;
+      --radius: 12px;
+    }
 
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+    }
+
+    header {
+      background: var(--navy);
+      color: #fff;
+      padding: 14px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .brand-title { font-size: 18px; font-weight: 700; letter-spacing: 0.4px; }
+    .brand-sub { font-size: 12px; opacity: 0.85; }
+
+    .toolbar { display: flex; flex-wrap: wrap; gap: 8px; }
+
+    button {
+      border: 1px solid transparent;
+      border-radius: 8px;
+      padding: 8px 12px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      background: var(--teal);
+      color: #fff;
+    }
+    button:hover { background: var(--teal-dark); }
+    button.secondary {
+      background: rgba(255,255,255,0.12);
+      color: #fff;
+      border-color: rgba(255,255,255,0.28);
+    }
+    button.ghost { background: #fff; color: var(--text); border-color: var(--border); }
+    button.danger { background: #fff; color: var(--danger); border-color: #F0C2C8; }
+    button.active { outline: 2px solid var(--teal); background: #E6F7FB; color: var(--navy); }
+
+    .container {
+      max-width: 1380px;
+      margin: 18px auto;
+      padding: 0 16px 40px;
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 16px;
+    }
+    @media (max-width: 1020px) { .container { grid-template-columns: 1fr; } }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-bottom: 16px;
+    }
+    .card h2 {
+      margin: 0 0 12px;
+      font-size: 15px;
+      color: var(--navy);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+    @media (max-width: 640px) { .grid-2, .grid-3 { grid-template-columns: 1fr; } }
+
+    label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 4px; font-weight: 600; }
+    input, select {
+      width: 100%;
+      padding: 8px 10px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 13px;
+      background: #fff;
+      color: var(--text);
+    }
+
+    .search-results {
+      margin-top: 6px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: #FAFCFE;
+      max-height: 160px;
+      overflow: auto;
+      display: none;
+    }
+    .search-item {
+      padding: 7px 10px;
+      font-size: 13px;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      border-bottom: 1px solid #EDF2F7;
+    }
+    .search-item:hover { background: #E9F6FA; }
+
+    .dentition-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .dentition-actions { display: flex; flex-wrap: wrap; gap: 6px; }
+    .arch-label { font-size: 11px; color: var(--muted); font-weight: 700; margin: 6px 0 4px; text-transform: uppercase; }
+    .arch-row {
+      display: grid;
+      grid-template-columns: repeat(16, minmax(28px, 1fr));
+      gap: 4px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+    }
+    .tooth-btn {
+      padding: 4px 2px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: #F9FBFD;
+      color: var(--navy);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      font-size: 10px;
+    }
+    .tooth-btn.selected { background: var(--teal); color: #fff; border-color: var(--navy); }
+    .tooth-btn svg { width: 18px; height: 22px; }
+
+    .cats { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+    .catalog-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(195px, 1fr)); gap: 8px; }
+    .proc-btn {
+      text-align: left;
+      background: #F8FBFE;
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .proc-btn:hover { border-color: var(--teal); background: #EFF9FC; }
+    .proc-name { font-size: 13px; font-weight: 700; color: var(--navy); }
+    .proc-meta { font-size: 11px; color: var(--muted); display: flex; justify-content: space-between; }
+
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { border-bottom: 1px solid var(--border); padding: 7px 6px; text-align: left; vertical-align: middle; }
+    th { font-size: 11px; color: var(--muted); text-transform: uppercase; }
+    td input[type="number"] { width: 92px; padding: 5px 7px; }
+
+    .totals {
+      margin-top: 12px;
+      background: #F7FAFC;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+    }
+    .total-row { display: flex; justify-content: space-between; margin: 4px 0; font-size: 13px; }
+    .total-row.grand {
+      font-size: 17px;
+      font-weight: 800;
+      color: var(--navy);
+      border-top: 1px solid var(--border);
+      padding-top: 8px;
+      margin-top: 8px;
+    }
+
+    .history-list { display: flex; flex-direction: column; gap: 8px; max-height: 300px; overflow: auto; }
+    .history-item {
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 10px;
+      background: #FAFDFE;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+    .pill {
+      display: inline-block;
+      font-size: 11px;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: #E6F7FB;
+      color: var(--navy);
+      font-weight: 600;
+    }
+
+    .print-header { display: none; }
+    @media print {
+      header, .no-print, .toolbar, .search-results { display: none !important; }
+      body { background: #fff; }
+      .container { display: block; max-width: 100%; margin: 0; padding: 0; }
+      .card { border: none; box-shadow: none; padding: 8px 0; }
+      .print-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        border-bottom: 2px solid var(--navy);
+        padding-bottom: 10px;
+        margin-bottom: 14px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <svg width="42" height="42" viewBox="0 0 64 64" aria-label="ORALDENT Logo">
+        <path d="M32 4 L55 13 V31 C55 46 45 56 32 60 C19 56 9 46 9 31 V13 Z" fill="#00A8CC"/>
+        <path d="M32 4 L55 13 V31 C55 46 45 56 32 60 Z" fill="#072244" opacity="0.55"/>
+        <path d="M23 23 C23 19 28 19 32 21 C36 19 41 19 41 23 C41 30 38 35 36 44 C35 46 33 45 32 39 C31 45 29 46 28 44 C26 35 23 30 23 23 Z" fill="#fff"/>
+        <path d="M12 37 Q32 47 54 25" fill="none" stroke="#8CEBFF" stroke-width="3.2" stroke-linecap="round"/>
+      </svg>
+      <div>
+        <div class="brand-title">ORALDENT</div>
+        <div class="brand-sub">Fiyat Hesaplama, Odontogram &amp; Hasta Takip Paneli</div>
+      </div>
+    </div>
+    <div class="toolbar">
+      <button class="secondary" onclick="newQuote()">Yeni Teklif</button>
+      <button class="secondary" onclick="exportBackup()">Yedek İndir (JSON)</button>
+      <button class="secondary" onclick="document.getElementById('backupInput').click()">Yedek Yükle</button>
+      <input id="backupInput" type="file" accept="application/json" style="display:none" onchange="importBackup(event)" />
+      <button onclick="window.print()">Yazdır / PDF</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <div>
+      <section class="card">
+        <h2>
+          <span>Hasta Kayıt ve Arama (Mini CRM)</span>
+          <span class="pill" id="quoteNoLabel">ORD-0001</span>
+        </h2>
+        <div class="grid-3">
+          <div>
+            <label for="patientName">Ad Soyad</label>
+            <input id="patientName" placeholder="Örn: Ayşe Yılmaz" oninput="searchPatients()" />
+          </div>
+          <div>
+            <label for="patientPhone">Telefon</label>
+            <input id="patientPhone" placeholder="05xx xxx xx xx" oninput="searchPatients()" />
+          </div>
+          <div>
+            <label for="patientTc">T.C. / Dosya No (Opsiyonel)</label>
+            <input id="patientTc" placeholder="Opsiyonel" />
+          </div>
+        </div>
+        <div id="patientSearchResults" class="search-results"></div>
+        <div style="margin-top:10px">
+          <label for="patientNote">Klinik Notu</label>
+          <input id="patientNote" placeholder="Alerji, hassasiyet, seans notu..." />
+        </div>
+        <div class="no-print" style="margin-top:12px; display:flex; gap:8px; flex-wrap:wrap;">
+          <button onclick="savePatientAndQuote()">Hastayı ve Teklifi Kaydet</button>
+          <button class="ghost" onclick="clearPatientForm()">Formu Temizle</button>
+        </div>
+      </section>
+
+      <section class="card no-print">
+        <div class="dentition-bar">
+          <h2 style="margin:0">
+            <span>Diş Şeması — Seçili: <strong id="selectedCount">0</strong> diş</span>
+          </h2>
+          <div style="display:flex; gap:6px; flex-wrap:wrap;">
+            <button class="ghost active" id="tabAdult" onclick="setDentition('adult')">Yetişkin (11–48)</button>
+            <button class="ghost" id="tabPrimary" onclick="setDentition('primary')">Süt Dişleri (51–85)</button>
+          </div>
+        </div>
+        <div class="dentition-actions">
+          <button class="ghost" onclick="selectPreset('upper')">Üst Çene</button>
+          <button class="ghost" onclick="selectPreset('lower')">Alt Çene</button>
+          <button class="ghost" onclick="selectPreset('front')">Ön Bölge</button>
+          <button class="danger" onclick="clearTeeth()">Seçimi Temizle</button>
+        </div>
+        <div id="selectedTeethText" style="font-size:12px; color:var(--muted); margin:8px 0;">Henüz diş seçilmedi.</div>
+        <div class="arch-label">Üst Çene</div>
+        <div id="upperArch" class="arch-row"></div>
+        <div class="arch-label">Alt Çene</div>
+        <div id="lowerArch" class="arch-row"></div>
+      </section>
+
+      <section class="card no-print">
+        <h2>
+          <span>Operasyon Kataloğu</span>
+          <span style="font-size:12px; color:var(--muted); font-weight:500;">Tıklayınca seçili diş sayısı otomatik eklenir</span>
+        </h2>
+        <div class="grid-2" style="margin-bottom:10px;">
+          <input id="procSearch" placeholder="İşlem ara (implant, kanal, zirkonyum...)" oninput="renderCatalog()" />
+          <div style="display:flex; gap:6px;">
+            <input id="customProcName" placeholder="Özel işlem adı" />
+            <input id="customProcPrice" type="number" placeholder="Fiyat ₺" style="width:110px" />
+            <button onclick="addCustomCatalogItem()">Ekle</button>
+          </div>
+        </div>
+        <div id="categoryTabs" class="cats"></div>
+        <div id="catalogGrid" class="catalog-grid"></div>
+      </section>
+    </div>
+
+    <div>
+      <div class="print-header">
+        <div>
+          <strong style="font-size:18px; color:var(--navy)">ORALDENT</strong><br/>
+          <span style="font-size:12px; color:var(--muted)">Tedavi ve Fiyat Teklif Formu</span>
+        </div>
+        <div style="text-align:right; font-size:12px;">
+          <div id="printQuoteNo"></div>
+          <div id="printDate"></div>
+        </div>
+      </div>
+
+      <section class="card">
+        <h2>
+          <span>Seçilen İşlemler</span>
+          <button class="ghost no-print" onclick="clearItems()">Listeyi Boşalt</button>
+        </h2>
+        <table>
+          <thead>
+            <tr>
+              <th>İşlem / Diş</th>
+              <th>Adet</th>
+              <th>Birim (₺)</th>
+              <th>Tutar</th>
+              <th class="no-print"></th>
+            </tr>
+          </thead>
+          <tbody id="quoteBody"></tbody>
+        </table>
+
+        <div class="grid-3 no-print" style="margin-top:12px;">
+          <div>
+            <label for="adjPercent">% Artı / İskonto</label>
+            <input id="adjPercent" type="number" step="0.5" value="0" oninput="renderTotals()" />
+          </div>
+          <div>
+            <label for="vatRate">KDV Oranı</label>
+            <select id="vatRate" onchange="renderTotals()">
+              <option value="0">%0</option>
+              <option value="10" selected>%10</option>
+              <option value="20">%20</option>
+            </select>
+          </div>
+          <div>
+            <label for="quoteStatus">Durum</label>
+            <select id="quoteStatus">
+              <option value="Teklif">Teklif</option>
+              <option value="Devam Ediyor">Devam Ediyor</option>
+              <option value="Tamamlandı">Tamamlandı</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="totals">
+          <div class="total-row"><span>Ara Toplam</span><strong id="subTotal">0,00 ₺</strong></div>
+          <div class="total-row"><span>% Artı / İskonto Tutarı</span><strong id="adjAmount">0,00 ₺</strong></div>
+          <div class="total-row"><span>KDV Tutarı</span><strong id="vatAmount">0,00 ₺</strong></div>
+          <div class="total-row grand"><span>Genel Toplam</span><span id="grandTotal">0,00 ₺</span></div>
+        </div>
+      </section>
+
+      <section class="card no-print">
+        <h2>
+          <span>Hasta Geçmişi</span>
+          <span class="pill" id="historyCount">0 kayıt</span>
+        </h2>
+        <div id="historyList" class="history-list">
+          <div style="font-size:13px; color:var(--muted);">Kayıtlı bir hasta seçin veya yeni kayıt oluşturun.</div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <script>
+    const STORAGE_PATIENTS = "oraldent_patients_v1";
+    const STORAGE_CATALOG  = "oraldent_catalog_v1";
+    const STORAGE_SEQ      = "oraldent_quote_seq_v1";
+
+    const DEFAULT_CATALOG = [
+      { id: 1, cat: "Koruyucu", name: "Diş Taşı Temizliği (Detartraj)", price: 2500 },
+      { id: 2, cat: "Restoratif", name: "Kompozit Dolgu", price: 3200 },
+      { id: 3, cat: "Endodonti", name: "Kanal Tedavisi", price: 5500 },
+      { id: 4, cat: "Protetik", name: "Zirkonyum Kaplama", price: 8500 },
+      { id: 5, cat: "Cerrahi", name: "Basit Diş Çekimi", price: 2400 },
+      { id: 6, cat: "Cerrahi", name: "Gömülü 20 Yaş Çekimi", price: 7500 },
+      { id: 7, cat: "İmplant", name: "Dental İmplant (Cerrahi)", price: 24000 },
+      { id: 8, cat: "Estetik", name: "Ofis Tipi Beyazlatma", price: 9000 }
+    ];
+
+    const ARCHES = {
+      adult: {
+        upper: [18,17,16,15,14,13,12,11, 21,22,23,24,25,26,27,28],
+        lower: [48,47,46,45,44,43,42,41, 31,32,33,34,35,36,37,38]
+      },
+      primary: {
+        upper: [55,54,53,52,51, 61,62,63,64,65],
+        lower: [85,84,83,82,81, 71,72,73,74,75]
+      }
+    };
+
+    let dentitionMode = "adult";
+    let activeCategory = "Tümü";
+    let selectedTeeth = new Set();
+    let quoteItems = [];
+    let currentPatientId = null;
+
+    function loadJson(key, fallback) {
+      try {
+        const raw = localStorage.getItem(key);
+        return raw ? JSON.parse(raw) : fallback;
+      } catch { return fallback; }
+    }
+    function saveJson(key, val) { localStorage.setItem(key, JSON.stringify(val)); }
+
+    function fmtMoney(n) {
+      return Number(n || 0).toLocaleString("tr-TR", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " ₺";
+    }
+
+    function getQuoteNo() {
+      const seq = Number(localStorage.getItem(STORAGE_SEQ) || "1");
+      return "ORD-" + String(seq).padStart(4, "0");
+    }
+
+    function setDentition(mode) {
+      dentitionMode = mode;
+      document.getElementById("tabAdult").classList.toggle("active", mode === "adult");
+      document.getElementById("tabPrimary").classList.toggle("active", mode === "primary");
+      renderTeeth();
+    }
+
+    function toothSvg(code) {
+      const last = code % 10;
+      if (last >= 6) {
+        return `<svg viewBox="0 0 24 28"><path d="M4 5 Q12 1 20 5 L21 15 L17 26 L13 18 L12 26 L11 18 L7 26 L3 15 Z" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>`;
+      }
+      if (last >= 4) {
+        return `<svg viewBox="0 0 24 28"><path d="M5 5 Q12 2 19 5 L18 15 L15 26 L12 19 L9 26 L6 15 Z" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>`;
+      }
+      return `<svg viewBox="0 0 24 28"><path d="M6 4 Q12 1 18 4 L17 15 L12 27 L7 15 Z" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>`;
+    }
+
+    function renderTeeth() {
+      const arch = ARCHES[dentitionMode];
+      const renderRow = (elId, codes) => {
+        const el = document.getElementById(elId);
+        el.style.gridTemplateColumns = `repeat(${codes.length}, minmax(28px, 1fr))`;
+        el.innerHTML = codes.map(c => {
+          const active = selectedTeeth.has(c) ? "selected" : "";
+          return `<button type="button" class="tooth-btn ${active}" onclick="toggleTooth(${c})">${toothSvg(c)}<span>${c}</span></button>`;
+        }).join("");
+      };
+      renderRow("upperArch", arch.upper);
+      renderRow("lowerArch", arch.lower);
+
+      const arr = Array.from(selectedTeeth).sort((a,b) => a - b);
+      document.getElementById("selectedCount").textContent = arr.length;
+      document.getElementById("selectedTeethText").textContent =
+        arr.length ? "Aktif dişler: " + arr.join(", ") : "Henüz diş seçilmedi.";
+    }
+
+    function toggleTooth(code) {
+      if (selectedTeeth.has(code)) selectedTeeth.delete(code);
+      else selectedTeeth.add(code);
+      renderTeeth();
+    }
+
+    function selectPreset(type) {
+      selectedTeeth.clear();
+      const arch = ARCHES[dentitionMode];
+      if (type === "upper") arch.upper.forEach(c => selectedTeeth.add(c));
+      if (type === "lower") arch.lower.forEach(c => selectedTeeth.add(c));
+      if (type === "front") {
+        [...arch.upper, ...arch.lower].filter(c => (c % 10) <= 3).forEach(c => selectedTeeth.add(c));
+      }
+      renderTeeth();
+    }
+
+    function clearTeeth() { selectedTeeth.clear(); renderTeeth(); }
+
+    function getCatalog() { return loadJson(STORAGE_CATALOG, DEFAULT_CATALOG); }
+
+    function addCustomCatalogItem() {
+      const name = document.getElementById("customProcName").value.trim();
+      const price = Number(document.getElementById("customProcPrice").value);
+      if (!name || price <= 0) return alert("Geçerli işlem adı ve fiyat girin.");
+      const cat = getCatalog();
+      cat.push({ id: Date.now(), cat: "Özel", name, price });
+      saveJson(STORAGE_CATALOG, cat);
+      document.getElementById("customProcName").value = "";
+      document.getElementById("customProcPrice").value = "";
+      renderCatalog();
+    }
+
+    function renderCatalog() {
+      const catalog = getCatalog();
+      const cats = ["Tümü", ...new Set(catalog.map(x => x.cat))];
+      document.getElementById("categoryTabs").innerHTML = cats.map(c =>
+        `<button type="button" class="ghost ${c === activeCategory ? "active" : ""}" onclick="activeCategory='${c}';renderCatalog()">${c}</button>`
+      ).join("");
+
+      const q = document.getElementById("procSearch").value.trim().toLowerCase();
+      const filtered = catalog.filter(item =>
+        (activeCategory === "Tümü" || item.cat === activeCategory) &&
+        (!q || item.name.toLowerCase().includes(q))
+      );
+
+      document.getElementById("catalogGrid").innerHTML = filtered.map(item => `
+        <button type="button" class="proc-btn" onclick="addProcedureToQuote(${item.id})">
+          <div class="proc-name">${item.name}</div>
+          <div class="proc-meta"><span>${item.cat}</span><strong>${fmtMoney(item.price)}</strong></div>
+        </button>
+      `).join("");
+    }
+
+    function addProcedureToQuote(id) {
+      const item = getCatalog().find(x => x.id === id);
+      if (!item) return;
+      const teeth = Array.from(selectedTeeth).sort((a,b) => a - b);
+      const qty = teeth.length > 0 ? teeth.length : 1;
+      quoteItems.push({ name: item.name, teeth, qty, unitPrice: item.price });
+      renderQuote();
+    }
+
+    function renderQuote() {
+      const tbody = document.getElementById("quoteBody");
+      if (!quoteItems.length) {
+        tbody.innerHTML = `<tr><td colspan="5" style="color:var(--muted); text-align:center;">Henüz işlem eklenmedi.</td></tr>`;
+      } else {
+        tbody.innerHTML = quoteItems.map((it, i) => `
+          <tr>
+            <td>
+              <strong>${it.name}</strong>
+              ${it.teeth.length ? `<div style="font-size:11px; color:var(--teal-dark)">Diş: ${it.teeth.join(", ")}</div>` : ""}
+            </td>
+            <td><input type="number" min="1" value="${it.qty}" onchange="quoteItems[${i}].qty=Math.max(1,Number(this.value)||1);renderTotals()" style="width:62px" /></td>
+            <td><input type="number" min="0" step="50" value="${it.unitPrice}" onchange="quoteItems[${i}].unitPrice=Math.max(0,Number(this.value)||0);renderTotals()" /></td>
+            <td><strong>${fmtMoney(it.qty * it.unitPrice)}</strong></td>
+            <td class="no-print"><button type="button" class="danger" onclick="quoteItems.splice(${i},1);renderQuote()">×</button></td>
+          </tr>
+        `).join("");
+      }
+      renderTotals();
+    }
+
+    function calcTotals() {
+      const sub = quoteItems.reduce((sum, it) => sum + (it.qty * it.unitPrice), 0);
+      const adjPct = Number(document.getElementById("adjPercent").value || 0);
+      const adj = sub * (adjPct / 100);
+      const afterAdj = sub + adj;
+      const vatRate = Number(document.getElementById("vatRate").value || 0);
+      const vat = afterAdj * (vatRate / 100);
+      const grand = afterAdj + vat;
+      return { sub, adjPct, adj, vatRate, vat, grand };
+    }
+
+    function renderTotals() {
+      const t = calcTotals();
+      document.getElementById("subTotal").textContent = fmtMoney(t.sub);
+      document.getElementById("adjAmount").textContent = (t.adj >= 0 ? "+" : "") + fmtMoney(t.adj);
+      document.getElementById("vatAmount").textContent = fmtMoney(t.vat);
+      document.getElementById("grandTotal").textContent = fmtMoney(t.grand);
+    }
+
+    function getPatients() { return loadJson(STORAGE_PATIENTS, []); }
+
+    function searchPatients() {
+      const q = (document.getElementById("patientName").value + " " + document.getElementById("patientPhone").value).trim().toLowerCase();
+      const box = document.getElementById("patientSearchResults");
+      if (!q) { box.style.display = "none"; return; }
+      const matches = getPatients().filter(p =>
+        p.name.toLowerCase().includes(q) || (p.phone || "").toLowerCase().includes(q)
+      );
+      if (!matches.length) { box.style.display = "none"; return; }
+      box.style.display = "block";
+      box.innerHTML = matches.slice(0, 6).map(p =>
+        `<div class="search-item" onclick="selectPatient('${p.id}')"><span><strong>${p.name}</strong> — ${p.phone || ""}</span><span>${p.history.length} kayıt</span></div>`
+      ).join("");
+    }
+
+    function selectPatient(id) {
+      const p = getPatients().find(x => x.id === id);
+      if (!p) return;
+      currentPatientId = p.id;
+      document.getElementById("patientName").value = p.name;
+      document.getElementById("patientPhone").value = p.phone || "";
+      document.getElementById("patientTc").value = p.tc || "";
+      document.getElementById("patientNote").value = p.note || "";
+      document.getElementById("patientSearchResults").style.display = "none";
+      renderPatientHistory(p);
+    }
+
+    function renderPatientHistory(patient) {
+      const list = document.getElementById("historyList");
+      if (!patient || !patient.history.length) {
+        document.getElementById("historyCount").textContent = "0 kayıt";
+        list.innerHTML = `<div style="font-size:13px; color:var(--muted);">Bu hastaya ait geçmiş kayıt yok.</div>`;
+        return;
+      }
+      document.getElementById("historyCount").textContent = patient.history.length + " kayıt";
+      list.innerHTML = patient.history.slice().reverse().map((h, revIdx) => {
+        const realIdx = patient.history.length - 1 - revIdx;
+        return `
+          <div class="history-item">
+            <div>
+              <div><strong>${h.quoteNo}</strong> · <span class="pill">${h.status}</span></div>
+              <div style="font-size:12px; color:var(--muted)">${new Date(h.date).toLocaleString("tr-TR")} · ${h.items.length} işlem</div>
+            </div>
+            <div style="text-align:right">
+              <div><strong>${fmtMoney(h.totals.grand)}</strong></div>
+              <button type="button" class="ghost" style="margin-top:4px; padding:4px 8px; font-size:12px;" onclick="loadHistoryEntry('${patient.id}', ${realIdx})">Yükle</button>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function loadHistoryEntry(patientId, idx) {
+      const p = getPatients().find(x => x.id === patientId);
+      if (!p || !p.history[idx]) return;
+      const h = p.history[idx];
+      quoteItems = JSON.parse(JSON.stringify(h.items || []));
+      document.getElementById("adjPercent").value = h.totals.adjPct ?? 0;
+      document.getElementById("vatRate").value = h.totals.vatRate ?? 10;
+      document.getElementById("quoteStatus").value = h.status || "Teklif";
+      document.getElementById("quoteNoLabel").textContent = h.quoteNo;
+      renderQuote();
+    }
+
+    function savePatientAndQuote() {
+      const name = document.getElementById("patientName").value.trim();
+      if (!name) return alert("Lütfen hasta Ad Soyad girin.");
+      if (!quoteItems.length) return alert("Kaydetmek için en az bir işlem ekleyin.");
+
+      const patients = getPatients();
+      const phone = document.getElementById("patientPhone").value.trim();
+      const tc = document.getElementById("patientTc").value.trim();
+      const note = document.getElementById("patientNote").value.trim();
+
+      let patient = patients.find(p => p.id === currentPatientId) ||
+        patients.find(p => p.name.toLowerCase() === name.toLowerCase() && (!phone || p.phone === phone));
+
+      if (!patient) {
+        patient = { id: "pat_" + Date.now(), name, phone, tc, note, history: [] };
+        patients.push(patient);
+      } else {
+        patient.name = name;
+        patient.phone = phone;
+        patient.tc = tc;
+        patient.note = note;
+      }
+
+      const seq = Number(localStorage.getItem(STORAGE_SEQ) || "1");
+      const quoteNo = getQuoteNo();
+      patient.history.push({
+        quoteNo,
+        date: new Date().toISOString(),
+        status: document.getElementById("quoteStatus").value,
+        items: JSON.parse(JSON.stringify(quoteItems)),
+        totals: calcTotals()
+      });
+
+      localStorage.setItem(STORAGE_SEQ, String(seq + 1));
+      saveJson(STORAGE_PATIENTS, patients);
+      currentPatientId = patient.id;
+      document.getElementById("quoteNoLabel").textContent = getQuoteNo();
+      renderPatientHistory(patient);
+      alert(`${name} için ${quoteNo} kaydı eklendi.`);
+    }
+
+    function clearPatientForm() {
+      currentPatientId = null;
+      ["patientName","patientPhone","patientTc","patientNote"].forEach(id => document.getElementById(id).value = "");
+      renderPatientHistory(null);
+    }
+
+    function clearItems() { quoteItems = []; renderQuote(); }
+
+    function newQuote() {
+      clearItems();
+      clearTeeth();
+      document.getElementById("adjPercent").value = 0;
+      document.getElementById("quoteNoLabel").textContent = getQuoteNo();
+    }
+
+    function exportBackup() {
+      const payload = {
+        exportedAt: new Date().toISOString(),
+        patients: getPatients(),
+        catalog: getCatalog(),
+        seq: Number(localStorage.getItem(STORAGE_SEQ) || "1")
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "oraldent-yedek.json";
+      a.click();
+    }
+
+    function importBackup(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const data = JSON.parse(reader.result);
+          if (Array.isArray(data.patients)) saveJson(STORAGE_PATIENTS, data.patients);
+          if (Array.isArray(data.catalog)) saveJson(STORAGE_CATALOG, data.catalog);
+          if (data.seq) localStorage.setItem(STORAGE_SEQ, String(data.seq));
+          renderCatalog();
+          if (currentPatientId) selectPatient(currentPatientId);
+          alert("Yedek başarıyla yüklendi.");
+        } catch { alert("Geçersiz JSON dosyası."); }
+      };
+      reader.readAsText(file);
+    }
+
+    window.addEventListener("beforeprint", () => {
+      document.getElementById("printQuoteNo").textContent = "Teklif No: " + document.getElementById("quoteNoLabel").textContent;
+      document.getElementById("printDate").textContent = "Tarih: " + new Date().toLocaleDateString("tr-TR");
+    });
+
+    document.getElementById("quoteNoLabel").textContent = getQuoteNo();
+    renderTeeth();
+    renderCatalog();
+    renderQuote();
+  </script>
+</body>
+</html>
