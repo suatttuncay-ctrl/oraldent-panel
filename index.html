@@ -27,7 +27,6 @@
       line-height: 1.45;
     }
 
-    /* Giriş Kilidi */
     .auth-overlay {
       position: fixed;
       inset: 0;
@@ -54,19 +53,9 @@
       font-size: 13px;
       color: var(--text);
     }
-    .remember-row input[type="checkbox"] {
-      width: auto;
-      margin: 0;
-    }
-    .auth-error {
-      color: var(--danger);
-      font-size: 12px;
-      font-weight: 600;
-      margin-top: 8px;
-      min-height: 18px;
-    }
+    .remember-row input[type="checkbox"] { width: auto; margin: 0; }
+    .auth-error { color: var(--danger); font-size: 12px; font-weight: 600; margin-top: 8px; min-height: 18px; }
 
-    /* Ayarlar Modalı */
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -88,12 +77,7 @@
       max-height: 90vh;
       overflow: auto;
     }
-    .user-list {
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-      margin-top: 10px;
-    }
+    .user-list { display: flex; flex-direction: column; gap: 6px; margin-top: 10px; }
     .user-row {
       display: flex;
       justify-content: space-between;
@@ -204,7 +188,6 @@
     }
     .search-item:hover { background: #E9F6FA; }
 
-    /* Diş Şeması */
     .dentition-bar {
       display: flex;
       flex-wrap: wrap;
@@ -294,6 +277,28 @@
     }
     .photo-hotspot.selected .hs-badge { background: var(--teal-dark); }
 
+    .primary-chip-grid {
+      display: grid;
+      grid-template-columns: repeat(10, minmax(36px, 1fr));
+      gap: 5px;
+      margin-top: 8px;
+    }
+    .primary-chip {
+      padding: 6px 2px;
+      border-radius: 8px;
+      border: 1px solid #CBD9E6;
+      background: #FFFFFF;
+      color: var(--navy);
+      font-size: 11px;
+      font-weight: 700;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 1px;
+    }
+    .primary-chip small { font-size: 8.5px; color: var(--muted); font-weight: 600; }
+    .primary-chip.selected { background: #DDF5FA; border-color: var(--teal-dark); }
+
     .arch-headers {
       display: flex;
       justify-content: space-between;
@@ -305,7 +310,6 @@
       margin-bottom: 6px;
     }
 
-    /* Katalog */
     .cats { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
     .catalog-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(195px, 1fr)); gap: 8px; }
     .proc-btn {
@@ -323,7 +327,6 @@
     .proc-name { font-size: 13px; font-weight: 700; color: var(--navy); }
     .proc-meta { font-size: 11px; color: var(--muted); display: flex; justify-content: space-between; }
 
-    /* Teklif Tablosu */
     table { width: 100%; border-collapse: collapse; font-size: 13px; }
     th, td { border-bottom: 1px solid var(--border); padding: 7px 5px; text-align: left; vertical-align: middle; }
     th { font-size: 11px; color: var(--muted); text-transform: uppercase; }
@@ -387,7 +390,6 @@
   </style>
 </head>
 <body>
-  <!-- Giriş Ekranı -->
   <div id="authOverlay" class="auth-overlay">
     <form class="auth-card" onsubmit="handleLogin(event)">
       <div class="brand" style="margin-bottom:16px;">
@@ -421,7 +423,6 @@
     </form>
   </div>
 
-  <!-- Ayarlar Sayfası / Modalı -->
   <div id="settingsModal" class="modal-backdrop" onclick="if(event.target===this)closeSettings()">
     <div class="modal-card">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
@@ -462,7 +463,7 @@
         </div>
         <div>
           <label for="newUserPass">Şifre</label>
-          <input id="newUserPass" type="password" placeholder="En az 6 karakter" />
+          <input id="newUserPass" type="password" placeholder="En az 4 karakter" />
         </div>
         <div>
           <label for="newUserRole">Yetki</label>
@@ -543,7 +544,6 @@
         </div>
       </section>
 
-      <!-- Diş Şeması -->
       <section class="card no-print">
         <div class="dentition-bar">
           <h2 style="margin:0"><span>Anatomik Diş Şeması (FDI)</span></h2>
@@ -593,6 +593,7 @@
             <img src="./primary-teeth-chart.png" alt="Süt Dişleri Anatomisi" onerror="this.style.opacity='0.18'" />
             <div id="primaryHotspots"></div>
           </div>
+          <div class="primary-chip-grid" id="primaryChips"></div>
           <div class="arch-headers" style="padding:6px 4px 0;">
             <span>SAĞ ALT SÜT (85–81)</span>
             <span>OKLÜZYON HATTI</span>
@@ -709,7 +710,7 @@
     };
 
     const DEFAULT_USERS = [
-      { username: "oraldent", passwordHash: null, pass: "Oraldent2026!", role: "Yönetici" }
+      { username: "oraldent", pass: "Oraldent2026!", role: "Yönetici" }
     ];
 
     const DEFAULT_CATALOG = [
@@ -785,14 +786,12 @@
     function deleteUser(username) {
       const users = getUsers();
       if (users.length <= 1) return alert("En az bir kullanıcı kalmalıdır.");
-      const filtered = users.filter(u => u.username !== username);
-      saveJson(STORAGE_USERS, filtered);
+      saveJson(STORAGE_USERS, users.filter(u => u.username !== username));
       renderUserList();
     }
 
     function renderUserList() {
-      const users = getUsers();
-      document.getElementById("userList").innerHTML = users.map(u => `
+      document.getElementById("userList").innerHTML = getUsers().map(u => `
         <div class="user-row">
           <div><strong>${u.username}</strong> · <span class="pill">${u.role}</span></div>
           <button type="button" class="danger" style="padding:4px 8px;font-size:12px;" onclick="deleteUser('${u.username}')">Sil</button>
@@ -920,6 +919,15 @@
       document.getElementById("primaryHotspots").innerHTML =
         renderHotspotRow(ARCHES.primary.upper, false, 18.0, 7.1, 31) +
         renderHotspotRow(ARCHES.primary.lower, true, 18.0, 7.1, 69);
+
+      const primaryCodes = [...ARCHES.primary.upper, ...ARCHES.primary.lower];
+      document.getElementById("primaryChips").innerHTML = primaryCodes.map(c => {
+        const active = selectedTeeth.has(c) ? "selected" : "";
+        const label = TOOTH_NAMES[c];
+        return `<button type="button" class="primary-chip ${active}" title="${c} - ${label}"
+          onmouseenter="document.getElementById('hoveredToothName').textContent='${c} · ${label}'"
+          onclick="toggleTooth(${c})"><span>${c}</span><small>${label.replace(/^(Sağ|Sol) (Üst|Alt) Süt /, "")}</small></button>`;
+      }).join("");
 
       const arr = Array.from(selectedTeeth).sort((a,b) => a - b);
       document.getElementById("selectedCount").textContent = arr.length;
