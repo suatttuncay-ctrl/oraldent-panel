@@ -98,7 +98,7 @@
       max-height: 90vh;
       overflow: auto;
     }
-    .modal-card.wide { max-width: 860px; }
+    .modal-card.wide { max-width: 960px; }
     .user-list { display: flex; flex-direction: column; gap: 6px; margin-top: 10px; }
     .user-row {
       display: flex;
@@ -364,6 +364,21 @@
       align-items: center;
       gap: 10px;
     }
+    .kpi-strip {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    @media (max-width: 640px) { .kpi-strip { grid-template-columns: 1fr; } }
+    .kpi-box {
+      background: #F4F9FC;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+    }
+    .kpi-box small { display: block; font-size: 11px; color: var(--muted); font-weight: 600; }
+    .kpi-box strong { font-size: 16px; color: var(--navy); }
     .pill {
       display: inline-block;
       font-size: 11px;
@@ -426,6 +441,52 @@
       <div id="authError" class="auth-error"></div>
       <button type="submit" style="width:100%;margin-top:6px;">Giriş Yap</button>
     </form>
+  </div>
+
+  <!-- Geçmiş Sayfası (Tüm Hastalar ve Teklifler) -->
+  <div id="historyModal" class="modal-backdrop" onclick="if(event.target===this)closeHistoryModal()">
+    <div class="modal-card wide">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;gap:8px;flex-wrap:wrap;">
+        <div>
+          <h2 style="margin:0;color:var(--navy)">İşlem ve Teklif Geçmişi</h2>
+          <div style="font-size:12px;color:var(--muted)">Kayıtlı tüm hastaların tekliflerini inceleyin, yükleyin veya silin.</div>
+        </div>
+        <button type="button" class="ghost" onclick="closeHistoryModal()">Kapat</button>
+      </div>
+
+      <div class="kpi-strip">
+        <div class="kpi-box"><small>Toplam Kayıt</small><strong id="allHistoryCount">0</strong></div>
+        <div class="kpi-box"><small>Kayıtlı Hasta</small><strong id="allPatientCount">0</strong></div>
+        <div class="kpi-box"><small>Toplam Teklif Tutarı</small><strong id="allHistoryTotal">0,00 ₺</strong></div>
+      </div>
+
+      <div class="grid-2" style="margin-bottom:12px;">
+        <input id="allHistorySearch" placeholder="Hasta adı, telefon veya teklif no ara..." oninput="renderAllHistoryTable()" />
+        <select id="allHistoryStatus" onchange="renderAllHistoryTable()">
+          <option value="Tümü">Tüm Durumlar</option>
+          <option value="Teklif">Teklif</option>
+          <option value="Devam Ediyor">Devam Ediyor</option>
+          <option value="Tamamlandı">Tamamlandı</option>
+        </select>
+      </div>
+
+      <div style="overflow-x:auto;">
+        <table>
+          <thead>
+            <tr>
+              <th>Tarih</th>
+              <th>Teklif No</th>
+              <th>Hasta / Telefon</th>
+              <th>Durum</th>
+              <th>İşlem</th>
+              <th>Tutar</th>
+              <th>Aksiyon</th>
+            </tr>
+          </thead>
+          <tbody id="allHistoryBody"></tbody>
+        </table>
+      </div>
+    </div>
   </div>
 
   <!-- Sadece Yönetici: Operasyon Kataloğu Yönetim Sayfası -->
@@ -569,6 +630,7 @@
     </div>
     <div class="toolbar">
       <span class="pill" id="activeUserBadge" style="align-self:center;">—</span>
+      <button class="secondary" onclick="openHistoryModal()">Geçmiş</button>
       <button class="secondary admin-only" onclick="openCatalogAdmin()">Katalog Yönetimi</button>
       <button class="secondary admin-only" onclick="openSettings()">Ayarlar</button>
       <button class="secondary" onclick="newQuote()">Yeni Teklif</button>
@@ -944,6 +1006,93 @@
       renderTotals();
       closeSettings();
       alert("Ayarlar kaydedildi.");
+    }
+
+    /* Geçmiş Sayfası */
+    function openHistoryModal() {
+      renderAllHistoryTable();
+      document.getElementById("historyModal").classList.add("open");
+    }
+
+    function closeHistoryModal() {
+      document.getElementById("historyModal").classList.remove("open");
+    }
+
+    function renderAllHistoryTable() {
+      const patients = getPatients();
+      const q = (document.getElementById("allHistorySearch")?.value || "").trim().toLowerCase();
+      const statusFilter = document.getElementById("allHistoryStatus")?.value || "Tümü";
+
+      const rows = [];
+      patients.forEach(p => {
+        (p.history || []).forEach((h, idx) => {
+          rows.push({
+            patientId: p.id,
+            patientName: p.name || "İsimsiz",
+            phone: p.phone || "",
+            historyIdx: idx,
+            quoteNo: h.quoteNo || "-",
+            date: h.date || "",
+            status: h.status || "Teklif",
+            itemsCount: (h.items || []).length,
+            grand: Number(h.totals?.grand || 0)
+          });
+        });
+      });
+
+      rows.sort((a, b) => new Date(b.date) - new Date(a.date));
+
+      const filtered = rows.filter(r => {
+        const matchStatus = statusFilter === "Tümü" || r.status === statusFilter;
+        const matchQuery = !q ||
+          r.patientName.toLowerCase().includes(q) ||
+          r.phone.toLowerCase().includes(q) ||
+          r.quoteNo.toLowerCase().includes(q);
+        return matchStatus && matchQuery;
+      });
+
+      const totalAmount = filtered.reduce((acc, r) => acc + r.grand, 0);
+      document.getElementById("allHistoryCount").textContent = String(filtered.length);
+      document.getElementById("allPatientCount").textContent = String(patients.length);
+      document.getElementById("allHistoryTotal").textContent = fmtMoney(totalAmount);
+
+      const tbody = document.getElementById("allHistoryBody");
+      if (!filtered.length) {
+        tbody.innerHTML = `<tr><td colspan="7" style="text-align:center;color:var(--muted);">Filtreye uygun geçmiş kaydı bulunamadı.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = filtered.map(r => `
+        <tr>
+          <td>${r.date ? new Date(r.date).toLocaleString("tr-TR") : "-"}</td>
+          <td><strong>${r.quoteNo}</strong></td>
+          <td><strong>${r.patientName}</strong>${r.phone ? `<div style="font-size:11px;color:var(--muted)">${r.phone}</div>` : ""}</td>
+          <td><span class="pill">${r.status}</span></td>
+          <td>${r.itemsCount} işlem</td>
+          <td><strong>${fmtMoney(r.grand)}</strong></td>
+          <td style="display:flex;gap:6px;flex-wrap:wrap;">
+            <button type="button" class="ghost" style="padding:4px 8px;font-size:12px;" onclick="loadFromHistoryModal('${r.patientId}', ${r.historyIdx})">Yükle</button>
+            <button type="button" class="danger" style="padding:4px 8px;font-size:12px;" onclick="deleteHistoryEntry('${r.patientId}', ${r.historyIdx})">Sil</button>
+          </td>
+        </tr>
+      `).join("");
+    }
+
+    function loadFromHistoryModal(patientId, idx) {
+      selectPatient(patientId);
+      loadHistoryEntry(patientId, idx);
+      closeHistoryModal();
+    }
+
+    function deleteHistoryEntry(patientId, idx) {
+      if (!confirm("Bu geçmiş kaydı silinsin mi?")) return;
+      const patients = getPatients();
+      const p = patients.find(x => x.id === patientId);
+      if (!p || !p.history[idx]) return;
+      p.history.splice(idx, 1);
+      saveJson(STORAGE_PATIENTS, patients);
+      if (currentPatientId === patientId) renderPatientHistory(p);
+      renderAllHistoryTable();
     }
 
     /* Yönetici — Katalog Yönetimi */
@@ -1371,6 +1520,19 @@
     function clearPatientForm() {
       currentPatientId = null;
       ["patientName","patientPhone","patientTc","patientNote"].forEach(id => document.getElementById(id).value = "");
+      document.getElementById("patientSearchResults").style.display = "none";
+      document.getElementById("procSearch").value = "";
+      activeCategory = "Tümü";
+      quoteItems = [];
+      selectedTeeth.clear();
+      document.getElementById("adjPercent").value = 0;
+      document.getElementById("vatRate").value = String(getSettings().defaultVat);
+      document.getElementById("quoteStatus").value = "Teklif";
+      document.getElementById("quoteNoLabel").textContent = getQuoteNo();
+      document.getElementById("hoveredToothName").textContent = "Dişin Türkçe adını görmek için üzerine gelin";
+      renderTeeth();
+      renderCatalog();
+      renderQuote();
       renderPatientHistory(null);
     }
 
