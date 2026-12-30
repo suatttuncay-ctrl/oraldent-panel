@@ -54,6 +54,29 @@
       min-height: 18px;
     }
 
+    /* Ayarlar Modalı */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(7, 29, 59, 0.55);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 900;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-card {
+      width: 100%;
+      max-width: 560px;
+      background: #fff;
+      border-radius: 14px;
+      padding: 20px;
+      border: 1px solid var(--border);
+      max-height: 90vh;
+      overflow: auto;
+    }
+
     header {
       background: var(--navy);
       color: #fff;
@@ -153,7 +176,7 @@
     }
     .search-item:hover { background: #E9F6FA; }
 
-    /* Anatomik Odontogram */
+    /* Ekran Görüntüsüne Uyumlu FDI Odontogram */
     .dentition-bar {
       display: flex;
       flex-wrap: wrap;
@@ -168,46 +191,57 @@
       border: 1px solid #CFE3F0;
       color: var(--navy);
       border-radius: 8px;
-      padding: 7px 10px;
+      padding: 8px 12px;
       font-size: 12px;
       display: flex;
       justify-content: space-between;
+      align-items: center;
       gap: 8px;
       flex-wrap: wrap;
     }
     .arch-box {
-      position: relative;
-      background: linear-gradient(180deg, #F8FBFD 0%, #F1F6FA 100%);
+      background: #FFFFFF;
       border: 1px solid var(--border);
       border-radius: 12px;
-      padding: 10px 8px;
+      padding: 12px 10px;
       margin-top: 8px;
     }
-    .arch-title {
-      font-size: 11px;
+    .arch-headers {
+      display: flex;
+      justify-content: space-between;
+      font-size: 10px;
       font-weight: 700;
       color: var(--muted);
       text-transform: uppercase;
+      letter-spacing: 0.4px;
       margin-bottom: 6px;
-      display: flex;
-      justify-content: space-between;
     }
     .arch-row {
       display: grid;
-      gap: 3px;
-      align-items: end;
+      gap: 4px;
+      justify-content: center;
     }
-    .arch-row.lower { align-items: start; }
-    .midline {
-      height: 1px;
-      background: repeating-linear-gradient(to right, #9BB3C9 0 5px, transparent 5px 10px);
-      margin: 8px 0;
+    .occlusion-line {
+      position: relative;
+      text-align: center;
+      margin: 12px 0;
+      border-top: 1px dashed #B5C8D8;
+    }
+    .occlusion-line span {
+      position: relative;
+      top: -10px;
+      background: #fff;
+      padding: 0 10px;
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--muted);
+      letter-spacing: 0.6px;
     }
     .tooth-btn {
-      padding: 4px 1px;
+      padding: 4px 2px;
       border-radius: 8px;
-      border: 1px solid #CBD9E6;
-      background: #FFFFFF;
+      border: 1px solid transparent;
+      background: transparent;
       color: var(--navy);
       display: flex;
       flex-direction: column;
@@ -216,18 +250,32 @@
       font-size: 10px;
       transition: transform 0.12s ease, background 0.12s ease;
     }
-    .tooth-btn:hover { transform: translateY(-2px); border-color: var(--teal); }
+    .tooth-btn:hover {
+      background: #F1F8FC;
+      border-color: #B7D8E8;
+      transform: translateY(-1px);
+    }
     .tooth-btn.selected {
       background: #DDF5FA;
       border-color: var(--teal-dark);
-      box-shadow: inset 0 0 0 1px var(--teal-dark);
     }
-    .tooth-btn svg { width: 22px; height: 34px; overflow: visible; }
-    .tooth-btn .crown { fill: #FFFFFF; stroke: #294663; stroke-width: 1.5; }
-    .tooth-btn .root { fill: #E7EEF4; stroke: #4A6580; stroke-width: 1.3; }
+    .tooth-num { font-size: 10px; font-weight: 700; color: var(--muted); }
+    .tooth-name-mini {
+      font-size: 8px;
+      line-height: 1.05;
+      color: var(--muted);
+      max-width: 44px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .tooth-btn.selected .tooth-num,
+    .tooth-btn.selected .tooth-name-mini { color: var(--navy); font-weight: 800; }
+    .tooth-btn svg { width: 26px; height: 42px; overflow: visible; }
+    .tooth-btn .crown { fill: #FFFFFF; stroke: #294663; stroke-width: 1.4; }
+    .tooth-btn .root { fill: #F4F8FB; stroke: #5E7891; stroke-width: 1.2; }
     .tooth-btn.selected .crown { fill: #00A8CC; stroke: #0A2E5C; }
-    .tooth-btn.selected .root { fill: #007E99; stroke: #0A2E5C; }
-    .tooth-btn.selected span { color: var(--navy); font-weight: 800; }
+    .tooth-btn.selected .root { fill: #69D4EA; stroke: #0A2E5C; }
 
     /* Katalog */
     .cats { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
@@ -295,7 +343,7 @@
 
     .print-header { display: none; }
     @media print {
-      header, .no-print, .toolbar, .search-results, .auth-overlay { display: none !important; }
+      header, .no-print, .toolbar, .search-results, .auth-overlay, .modal-backdrop { display: none !important; }
       body { background: #fff; }
       .container { display: block; max-width: 100%; margin: 0; padding: 0; }
       .card { border: none; box-shadow: none; padding: 8px 0; }
@@ -311,7 +359,7 @@
   </style>
 </head>
 <body>
-  <!-- Kullanıcı Adı ve Şifre Ekranı -->
+  <!-- Giriş Ekranı -->
   <div id="authOverlay" class="auth-overlay">
     <form class="auth-card" onsubmit="handleLogin(event)">
       <div class="brand" style="margin-bottom:16px;">
@@ -336,9 +384,68 @@
       <div id="authError" class="auth-error"></div>
       <button type="submit" style="width:100%;margin-top:6px;">Giriş Yap</button>
       <div style="font-size:11px;color:var(--muted);margin-top:12px;">
-        Varsayılan giriş: <strong>oraldent</strong> / <strong>Oraldent2026!</strong> (kod içinden değiştirebilirsiniz)
+        Giriş bilgilerinizi giriş yaptıktan sonra <strong>Ayarlar</strong> menüsünden değiştirebilirsiniz.
       </div>
     </form>
+  </div>
+
+  <!-- Ayarlar Sayfası / Modalı -->
+  <div id="settingsModal" class="modal-backdrop" onclick="if(event.target===this)closeSettings()">
+    <div class="modal-card">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+        <h2 style="margin:0;color:var(--navy)">Panel ve Güvenlik Ayarları</h2>
+        <button type="button" class="ghost" onclick="closeSettings()">Kapat</button>
+      </div>
+      <div class="grid-2" style="margin-bottom:12px;">
+        <div>
+          <label for="cfgClinicName">Klinik Adı</label>
+          <input id="cfgClinicName" />
+        </div>
+        <div>
+          <label for="cfgSubtitle">Alt Başlık</label>
+          <input id="cfgSubtitle" />
+        </div>
+      </div>
+      <div class="grid-3" style="margin-bottom:12px;">
+        <div>
+          <label for="cfgDefaultVat">Varsayılan KDV (%)</label>
+          <select id="cfgDefaultVat">
+            <option value="0">%0</option>
+            <option value="10">%10</option>
+            <option value="20">%20</option>
+          </select>
+        </div>
+        <div>
+          <label for="cfgPrefix">Teklif Ön Eki</label>
+          <input id="cfgPrefix" />
+        </div>
+        <div>
+          <label for="cfgShowMiniNames">Şemada Kısa İsim</label>
+          <select id="cfgShowMiniNames">
+            <option value="1">Göster</option>
+            <option value="0">Gizle</option>
+          </select>
+        </div>
+      </div>
+      <hr style="border:none;border-top:1px solid var(--border);margin:14px 0" />
+      <div class="grid-2" style="margin-bottom:14px;">
+        <div>
+          <label for="cfgAuthUser">Giriş Kullanıcı Adı</label>
+          <input id="cfgAuthUser" />
+        </div>
+        <div>
+          <label for="cfgAuthPass">Yeni Giriş Şifresi</label>
+          <input id="cfgAuthPass" type="password" placeholder="Değiştirmek için yazın" />
+        </div>
+      </div>
+      <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+        <button type="button" class="danger" onclick="resetCatalogToDefault()">Kataloğu Varsayılana Döndür</button>
+        <div style="display:flex;gap:8px;">
+          <button type="button" class="ghost" onclick="closeSettings()">İptal</button>
+          <button type="button" onclick="saveSettings()">Ayarları Kaydet</button>
+        </div>
+      </div>
+    </div>
   </div>
 
   <header>
@@ -350,11 +457,12 @@
         <path d="M12 37 Q32 47 54 25" fill="none" stroke="#8CEBFF" stroke-width="3.2" stroke-linecap="round"/>
       </svg>
       <div>
-        <div class="brand-title">ORALDENT</div>
-        <div class="brand-sub">Fiyat Hesaplama, Odontogram &amp; Hasta Takip Paneli</div>
+        <div class="brand-title" id="headerBrandTitle">ORALDENT</div>
+        <div class="brand-sub" id="headerBrandSub">Fiyat Hesaplama, Odontogram &amp; Hasta Takip Paneli</div>
       </div>
     </div>
     <div class="toolbar">
+      <button class="secondary" onclick="openSettings()">Ayarlar</button>
       <button class="secondary" onclick="newQuote()">Yeni Teklif</button>
       <button class="secondary" onclick="exportBackup()">Yedek İndir (JSON)</button>
       <button class="secondary" onclick="document.getElementById('backupInput').click()">Yedek Yükle</button>
@@ -399,7 +507,7 @@
       <section class="card no-print">
         <div class="dentition-bar">
           <h2 style="margin:0">
-            <span>Anatomik Diş Şeması — Seçili: <strong id="selectedCount">0</strong> diş</span>
+            <span>Anatomik Diş Şeması (FDI)</span>
           </h2>
           <div style="display:flex; gap:6px; flex-wrap:wrap;">
             <button class="ghost active" id="tabAdult" onclick="setDentition('adult')">Yetişkin (11–48)</button>
@@ -407,22 +515,35 @@
           </div>
         </div>
         <div class="dentition-actions">
-          <button class="ghost" onclick="selectPreset('upper')">Üst Çene</button>
-          <button class="ghost" onclick="selectPreset('lower')">Alt Çene</button>
+          <button class="ghost" onclick="selectPreset('upper')">Tüm Üst Çene</button>
+          <button class="ghost" onclick="selectPreset('lower')">Tüm Alt Çene</button>
           <button class="ghost" onclick="selectPreset('front')">Ön Bölge</button>
-          <button class="danger" onclick="clearTeeth()">Seçimi Temizle</button>
+          <button class="danger" onclick="clearTeeth()">Temizle</button>
         </div>
         <div class="tooth-info-strip">
-          <span id="selectedTeethText">Henüz diş seçilmedi.</span>
-          <strong id="hoveredToothName">Diş üzerine gelin</strong>
+          <div>
+            <span class="pill" style="margin-right:6px;">Aktif Seçim: <strong id="selectedCount">0</strong> Diş</span>
+            <span id="selectedTeethText">Henüz diş seçilmedi.</span>
+          </div>
+          <strong id="hoveredToothName">Dişin Türkçe adını görmek için üzerine gelin</strong>
         </div>
 
         <div class="arch-box">
-          <div class="arch-title"><span>Üst Çene (Sağ 18–11</span><span>21–28 Sol)</span></div>
+          <div class="arch-headers">
+            <span id="upperRightLabel">SAĞ ÜST ÇENE (18–11)</span>
+            <span>ÜST ÇENE ARKI</span>
+            <span id="upperLeftLabel">SOL ÜST ÇENE (21–28)</span>
+          </div>
           <div id="upperArch" class="arch-row"></div>
-          <div class="midline"></div>
-          <div id="lowerArch" class="arch-row lower"></div>
-          <div class="arch-title" style="margin-top:6px;margin-bottom:0;"><span>Alt Çene (Sağ 48–41</span><span>31–38 Sol)</span></div>
+
+          <div class="occlusion-line"><span>OKLÜZYON / KAPANIŞ HATTI</span></div>
+
+          <div id="lowerArch" class="arch-row"></div>
+          <div class="arch-headers" style="margin-top:8px;margin-bottom:0;">
+            <span id="lowerRightLabel">SAĞ ALT ÇENE (48–41)</span>
+            <span>ALT ÇENE ARKI</span>
+            <span id="lowerLeftLabel">SOL ALT ÇENE (31–38)</span>
+          </div>
         </div>
       </section>
 
@@ -447,7 +568,7 @@
     <div>
       <div class="print-header">
         <div>
-          <strong style="font-size:18px; color:var(--navy)">ORALDENT</strong><br/>
+          <strong style="font-size:18px; color:var(--navy)" id="printClinicName">ORALDENT</strong><br/>
           <span style="font-size:12px; color:var(--muted)">Tedavi ve Fiyat Teklif Formu</span>
         </div>
         <div style="text-align:right; font-size:12px;">
@@ -483,7 +604,7 @@
             <label for="vatRate">KDV Oranı</label>
             <select id="vatRate" onchange="renderTotals()">
               <option value="0">%0</option>
-              <option value="10" selected>%10</option>
+              <option value="10">%10</option>
               <option value="20">%20</option>
             </select>
           </div>
@@ -518,14 +639,21 @@
   </main>
 
   <script>
-    // Giriş bilgileri (SHA-256 yerine basit örnek; yayın öncesi değiştirin)
-    const AUTH_USER = "oraldent";
-    const AUTH_PASS = "Oraldent2026!";
     const SESSION_KEY = "oraldent_auth_v1";
-
+    const STORAGE_SETTINGS = "oraldent_settings_v1";
     const STORAGE_PATIENTS = "oraldent_patients_v1";
     const STORAGE_CATALOG  = "oraldent_catalog_v1";
     const STORAGE_SEQ      = "oraldent_quote_seq_v1";
+
+    const DEFAULT_SETTINGS = {
+      clinicName: "ORALDENT",
+      subtitle: "Fiyat Hesaplama, Odontogram & Hasta Takip Paneli",
+      defaultVat: 10,
+      prefix: "ORD",
+      showMiniNames: true,
+      authUser: "oraldent",
+      authPass: "Oraldent2026!"
+    };
 
     const DEFAULT_CATALOG = [
       { id: 1, cat: "Koruyucu", name: "Diş Taşı Temizliği (Detartraj)", price: 2500 },
@@ -543,10 +671,21 @@
       21:"Sol Üst Orta Kesici",22:"Sol Üst Yan Kesici",23:"Sol Üst Kanin",24:"Sol Üst 1. Küçük Azı",25:"Sol Üst 2. Küçük Azı",26:"Sol Üst 1. Büyük Azı",27:"Sol Üst 2. Büyük Azı",28:"Sol Üst 3. Büyük Azı (20 Yaş)",
       31:"Sol Alt Orta Kesici",32:"Sol Alt Yan Kesici",33:"Sol Alt Kanin",34:"Sol Alt 1. Küçük Azı",35:"Sol Alt 2. Küçük Azı",36:"Sol Alt 1. Büyük Azı",37:"Sol Alt 2. Büyük Azı",38:"Sol Alt 3. Büyük Azı (20 Yaş)",
       41:"Sağ Alt Orta Kesici",42:"Sağ Alt Yan Kesici",43:"Sağ Alt Kanin",44:"Sağ Alt 1. Küçük Azı",45:"Sağ Alt 2. Küçük Azı",46:"Sağ Alt 1. Büyük Azı",47:"Sağ Alt 2. Büyük Azı",48:"Sağ Alt 3. Büyük Azı (20 Yaş)",
-      51:"Sağ Üst Süt Orta Kesici",52:"Sağ Üst Süt Yan Kesici",53:"Sağ Üst Süt Kanin",54:"Sağ Üst Süt 1. Azı",55:"Sağ Üst Süt 2. Azı",
-      61:"Sol Üst Süt Orta Kesici",62:"Sol Üst Süt Yan Kesici",63:"Sol Üst Süt Kanin",64:"Sol Üst Süt 1. Azı",65:"Sol Üst Süt 2. Azı",
-      71:"Sol Alt Süt Orta Kesici",72:"Sol Alt Süt Yan Kesici",73:"Sol Alt Süt Kanin",74:"Sol Alt Süt 1. Azı",75:"Sol Alt Süt 2. Azı",
-      81:"Sağ Alt Süt Orta Kesici",82:"Sağ Alt Süt Yan Kesici",83:"Sağ Alt Süt Kanin",84:"Sağ Alt Süt 1. Azı",85:"Sağ Alt Süt 2. Azı"
+      51:"Sağ Üst Süt Orta Kesici",52:"Sağ Üst Süt Yan Kesici",53:"Sağ Üst Süt Kanin",54:"Sağ Üst Süt 1. Süt Azı",55:"Sağ Üst Süt 2. Süt Azı",
+      61:"Sol Üst Süt Orta Kesici",62:"Sol Üst Süt Yan Kesici",63:"Sol Üst Süt Kanin",64:"Sol Üst Süt 1. Süt Azı",65:"Sol Üst Süt 2. Süt Azı",
+      71:"Sol Alt Süt Orta Kesici",72:"Sol Alt Süt Yan Kesici",73:"Sol Alt Süt Kanin",74:"Sol Alt Süt 1. Süt Azı",75:"Sol Alt Süt 2. Süt Azı",
+      81:"Sağ Alt Süt Orta Kesici",82:"Sağ Alt Süt Yan Kesici",83:"Sağ Alt Süt Kanin",84:"Sağ Alt Süt 1. Süt Azı",85:"Sağ Alt Süt 2. Süt Azı"
+    };
+
+    const TOOTH_SHORT = {
+      11:"Orta Kesici",12:"Yan Kesici",13:"Kanin",14:"1. Premolar",15:"2. Premolar",16:"1. Molar",17:"2. Molar",18:"20 Yaş",
+      21:"Orta Kesici",22:"Yan Kesici",23:"Kanin",24:"1. Premolar",25:"2. Premolar",26:"1. Molar",27:"2. Molar",28:"20 Yaş",
+      31:"Orta Kesici",32:"Yan Kesici",33:"Kanin",34:"1. Premolar",35:"2. Premolar",36:"1. Molar",37:"2. Molar",38:"20 Yaş",
+      41:"Orta Kesici",42:"Yan Kesici",43:"Kanin",44:"1. Premolar",45:"2. Premolar",46:"1. Molar",47:"2. Molar",48:"20 Yaş",
+      51:"Süt Kesici",52:"Süt Yan",53:"Süt Kanin",54:"1. Süt Azı",55:"2. Süt Azı",
+      61:"Süt Kesici",62:"Süt Yan",63:"Süt Kanin",64:"1. Süt Azı",65:"2. Süt Azı",
+      71:"Süt Kesici",72:"Süt Yan",73:"Süt Kanin",74:"1. Süt Azı",75:"2. Süt Azı",
+      81:"Süt Kesici",82:"Süt Yan",83:"Süt Kanin",84:"1. Süt Azı",85:"2. Süt Azı"
     };
 
     const ARCHES = {
@@ -566,11 +705,76 @@
     let quoteItems = [];
     let currentPatientId = null;
 
+    function loadJson(key, fallback) {
+      try {
+        const raw = localStorage.getItem(key);
+        return raw ? JSON.parse(raw) : fallback;
+      } catch { return fallback; }
+    }
+    function saveJson(key, val) { localStorage.setItem(key, JSON.stringify(val)); }
+
+    function getSettings() {
+      return { ...DEFAULT_SETTINGS, ...loadJson(STORAGE_SETTINGS, {}) };
+    }
+
+    function applySettingsToUi() {
+      const s = getSettings();
+      document.title = `${s.clinicName} — Fiyat Hesaplama ve Hasta Takip Paneli`;
+      document.getElementById("headerBrandTitle").textContent = s.clinicName;
+      document.getElementById("headerBrandSub").textContent = s.subtitle;
+      document.getElementById("printClinicName").textContent = s.clinicName;
+      document.getElementById("quoteNoLabel").textContent = getQuoteNo();
+    }
+
+    function openSettings() {
+      const s = getSettings();
+      document.getElementById("cfgClinicName").value = s.clinicName;
+      document.getElementById("cfgSubtitle").value = s.subtitle;
+      document.getElementById("cfgDefaultVat").value = String(s.defaultVat);
+      document.getElementById("cfgPrefix").value = s.prefix;
+      document.getElementById("cfgShowMiniNames").value = s.showMiniNames ? "1" : "0";
+      document.getElementById("cfgAuthUser").value = s.authUser;
+      document.getElementById("cfgAuthPass").value = "";
+      document.getElementById("settingsModal").classList.add("open");
+    }
+
+    function closeSettings() {
+      document.getElementById("settingsModal").classList.remove("open");
+    }
+
+    function saveSettings() {
+      const prev = getSettings();
+      const newPass = document.getElementById("cfgAuthPass").value;
+      const updated = {
+        clinicName: document.getElementById("cfgClinicName").value.trim() || "ORALDENT",
+        subtitle: document.getElementById("cfgSubtitle").value.trim() || DEFAULT_SETTINGS.subtitle,
+        defaultVat: Number(document.getElementById("cfgDefaultVat").value),
+        prefix: (document.getElementById("cfgPrefix").value.trim() || "ORD").toUpperCase(),
+        showMiniNames: document.getElementById("cfgShowMiniNames").value === "1",
+        authUser: document.getElementById("cfgAuthUser").value.trim() || prev.authUser,
+        authPass: newPass ? newPass : prev.authPass
+      };
+      saveJson(STORAGE_SETTINGS, updated);
+      document.getElementById("vatRate").value = String(updated.defaultVat);
+      applySettingsToUi();
+      renderTeeth();
+      renderTotals();
+      closeSettings();
+      alert("Ayarlar kaydedildi.");
+    }
+
+    function resetCatalogToDefault() {
+      if (!confirm("Katalog varsayılan işlemlere döndürülsün mü?")) return;
+      saveJson(STORAGE_CATALOG, DEFAULT_CATALOG);
+      renderCatalog();
+    }
+
     function handleLogin(e) {
       e.preventDefault();
+      const s = getSettings();
       const u = document.getElementById("loginUser").value.trim();
       const p = document.getElementById("loginPass").value;
-      if (u === AUTH_USER && p === AUTH_PASS) {
+      if (u === s.authUser && p === s.authPass) {
         sessionStorage.setItem(SESSION_KEY, "1");
         document.getElementById("authOverlay").style.display = "none";
         document.getElementById("authError").textContent = "";
@@ -585,63 +789,75 @@
       document.getElementById("authOverlay").style.display = "flex";
     }
 
-    function loadJson(key, fallback) {
-      try {
-        const raw = localStorage.getItem(key);
-        return raw ? JSON.parse(raw) : fallback;
-      } catch { return fallback; }
-    }
-    function saveJson(key, val) { localStorage.setItem(key, JSON.stringify(val)); }
-
     function fmtMoney(n) {
       return Number(n || 0).toLocaleString("tr-TR", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " ₺";
     }
 
     function getQuoteNo() {
+      const s = getSettings();
       const seq = Number(localStorage.getItem(STORAGE_SEQ) || "1");
-      return "ORD-" + String(seq).padStart(4, "0");
+      return `${s.prefix}-` + String(seq).padStart(4, "0");
     }
 
     function setDentition(mode) {
       dentitionMode = mode;
       document.getElementById("tabAdult").classList.toggle("active", mode === "adult");
       document.getElementById("tabPrimary").classList.toggle("active", mode === "primary");
+      if (mode === "adult") {
+        document.getElementById("upperRightLabel").textContent = "SAĞ ÜST ÇENE (18–11)";
+        document.getElementById("upperLeftLabel").textContent = "SOL ÜST ÇENE (21–28)";
+        document.getElementById("lowerRightLabel").textContent = "SAĞ ALT ÇENE (48–41)";
+        document.getElementById("lowerLeftLabel").textContent = "SOL ALT ÇENE (31–38)";
+      } else {
+        document.getElementById("upperRightLabel").textContent = "SAĞ ÜST SÜT (55–51)";
+        document.getElementById("upperLeftLabel").textContent = "SOL ÜST SÜT (61–65)";
+        document.getElementById("lowerRightLabel").textContent = "SAĞ ALT SÜT (85–81)";
+        document.getElementById("lowerLeftLabel").textContent = "SOL ALT SÜT (71–75)";
+      }
       renderTeeth();
     }
 
-    function anatomicalSvg(code, isLower) {
+    function anatomicalSvg(code, isLower, isPrimary) {
       const last = code % 10;
-      const flip = isLower ? 'transform="translate(0,34) scale(1,-1)"' : '';
-      let roots = '<path class="root" d="M8 14 C8 6, 11 2, 12 2 C13 2, 16 6, 16 14 Z"/>';
-      let crown = '<path class="crown" d="M5 14 Q12 11 19 14 L18 28 Q12 31 6 28 Z"/>';
+      const flip = isLower ? 'transform="translate(0,42) scale(1,-1)"' : '';
+      let roots = '<path class="root" d="M9 17 C9 8, 12 3, 13 3 C14 3, 17 8, 17 17 Z"/>';
+      let crown = '<path class="crown" d="M6 17 Q13 14 20 17 L19 35 Q13 38 7 35 Z"/>';
 
-      if (last === 3) {
-        roots = '<path class="root" d="M8 14 C9 4, 12 1, 12 1 C12 1, 15 4, 16 14 Z"/>';
-        crown = '<path class="crown" d="M5 15 L12 10 L19 15 L17 28 Q12 31 7 28 Z"/>';
-      } else if (last === 4 || last === 5) {
-        roots = '<path class="root" d="M7 14 L9 4 L12 10 L15 4 L17 14 Z"/>';
-        crown = '<path class="crown" d="M4 14 Q12 10 20 14 L19 29 Q12 32 5 29 Z"/>';
-      } else if (last >= 6) {
-        roots = '<path class="root" d="M5 14 L7 3 L11 11 L12 3 L13 11 L17 3 L19 14 Z"/>';
-        crown = '<path class="crown" d="M3 14 Q12 10 21 14 L20 29 Q12 32 4 29 Z"/>';
+      if (last === 3 && !isPrimary) {
+        roots = '<path class="root" d="M9 17 C10 5, 13 2, 13 2 C13 2, 16 5, 17 17 Z"/>';
+        crown = '<path class="crown" d="M6 18 L13 12 L20 18 L18 35 Q13 38 8 35 Z"/>';
+      } else if ((last === 4 || last === 5) && !isPrimary) {
+        roots = '<path class="root" d="M8 17 L10 5 L13 12 L16 5 L18 17 Z"/>';
+        crown = '<path class="crown" d="M5 17 Q13 12 21 17 L20 36 Q13 39 6 36 Z"/>';
+      } else if (last >= 6 || (isPrimary && last >= 4)) {
+        roots = '<path class="root" d="M6 17 L8 4 L12 13 L13 4 L14 13 L18 4 L20 17 Z"/>';
+        crown = '<path class="crown" d="M4 17 Q13 12 22 17 L21 36 Q13 39 5 36 Z"/>';
       }
 
-      return `<svg viewBox="0 0 24 34"><g ${flip}>${roots}${crown}</g></svg>`;
+      return `<svg viewBox="0 0 26 42"><g ${flip}>${roots}${crown}</g></svg>`;
     }
 
     function renderTeeth() {
+      const s = getSettings();
       const arch = ARCHES[dentitionMode];
+      const isPrimary = dentitionMode === "primary";
+
       const renderRow = (elId, codes, isLower) => {
         const el = document.getElementById(elId);
-        el.style.gridTemplateColumns = `repeat(${codes.length}, minmax(28px, 1fr))`;
+        el.style.gridTemplateColumns = `repeat(${codes.length}, minmax(34px, 1fr))`;
         el.innerHTML = codes.map(c => {
           const active = selectedTeeth.has(c) ? "selected" : "";
-          const label = TOOTH_NAMES[c] || ("Diş " + c);
+          const fullName = TOOTH_NAMES[c] || ("Diş " + c);
+          const shortName = s.showMiniNames ? `<span class="tooth-name-mini">${TOOTH_SHORT[c] || ""}</span>` : "";
+          const svg = anatomicalSvg(c, isLower, isPrimary);
+          const body = isLower
+            ? `<span class="tooth-num">${c}</span>${shortName}${svg}`
+            : `<span class="tooth-num">${c}</span>${svg}${shortName}`;
           return `
-            <button type="button" class="tooth-btn ${active}" title="${c} - ${label}"
-              onmouseenter="document.getElementById('hoveredToothName').textContent='${c} · ${label}'"
+            <button type="button" class="tooth-btn ${active}" title="${c} - ${fullName}"
+              onmouseenter="document.getElementById('hoveredToothName').textContent='${c} · ${fullName}'"
               onclick="toggleTooth(${c})">
-              ${isLower ? `<span>${c}</span>${anatomicalSvg(c, true)}` : `${anatomicalSvg(c, false)}<span>${c}</span>`}
+              ${body}
             </button>`;
         }).join("");
       };
@@ -899,6 +1115,7 @@
     function exportBackup() {
       const payload = {
         exportedAt: new Date().toISOString(),
+        settings: getSettings(),
         patients: getPatients(),
         catalog: getCatalog(),
         seq: Number(localStorage.getItem(STORAGE_SEQ) || "1")
@@ -917,9 +1134,12 @@
       reader.onload = () => {
         try {
           const data = JSON.parse(reader.result);
+          if (data.settings) saveJson(STORAGE_SETTINGS, data.settings);
           if (Array.isArray(data.patients)) saveJson(STORAGE_PATIENTS, data.patients);
           if (Array.isArray(data.catalog)) saveJson(STORAGE_CATALOG, data.catalog);
           if (data.seq) localStorage.setItem(STORAGE_SEQ, String(data.seq));
+          applySettingsToUi();
+          renderTeeth();
           renderCatalog();
           if (currentPatientId) selectPatient(currentPatientId);
           alert("Yedek başarıyla yüklendi.");
@@ -933,10 +1153,12 @@
       document.getElementById("printDate").textContent = "Tarih: " + new Date().toLocaleDateString("tr-TR");
     });
 
+    const initialSettings = getSettings();
+    document.getElementById("vatRate").value = String(initialSettings.defaultVat);
     if (sessionStorage.getItem(SESSION_KEY) === "1") {
       document.getElementById("authOverlay").style.display = "none";
     }
-    document.getElementById("quoteNoLabel").textContent = getQuoteNo();
+    applySettingsToUi();
     renderTeeth();
     renderCatalog();
     renderQuote();
