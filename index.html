@@ -46,14 +46,8 @@
       padding: 26px;
       box-shadow: 0 20px 50px rgba(0,0,0,0.28);
     }
-    .pass-wrap {
-      position: relative;
-      display: flex;
-      align-items: center;
-    }
-    .pass-wrap input {
-      padding-right: 40px;
-    }
+    .pass-wrap { position: relative; display: flex; align-items: center; }
+    .pass-wrap input { padding-right: 40px; }
     .eye-btn {
       position: absolute;
       right: 6px;
@@ -70,10 +64,7 @@
       justify-content: center;
       border-radius: 6px;
     }
-    .eye-btn:hover {
-      background: #EEF6FB;
-      color: var(--navy);
-    }
+    .eye-btn:hover { background: #EEF6FB; color: var(--navy); }
     .remember-row {
       display: flex;
       align-items: center;
@@ -220,7 +211,7 @@
     }
     .search-item:hover { background: #E9F6FA; }
 
-    /* Vektör (SVG) Renk Değiştiren Diş Şeması */
+    /* Anatomik Vektör Diş Şeması */
     .dentition-bar {
       display: flex;
       flex-wrap: wrap;
@@ -248,8 +239,8 @@
     .chart-shell {
       border: 1px solid var(--border);
       border-radius: 12px;
-      background: #F8FBFE;
-      padding: 12px 10px;
+      background: linear-gradient(180deg, #FBFDFF 0%, #F3F7FB 100%);
+      padding: 14px 10px;
       overflow-x: auto;
     }
     .arch-headers {
@@ -260,19 +251,22 @@
       color: var(--muted);
       text-transform: uppercase;
       letter-spacing: 0.4px;
-      margin: 4px 2px;
+      margin: 4px 4px;
     }
     .arch-row {
       display: flex;
       justify-content: center;
-      gap: 5px;
-      min-width: 560px;
+      align-items: center;
+      gap: 4px;
+      min-width: 680px;
     }
+    .arch-row.upper { align-items: flex-end; min-height: 108px; }
+    .arch-row.lower { align-items: flex-start; min-height: 108px; }
+
     .tooth-btn {
-      width: 42px;
       padding: 4px 2px;
-      border-radius: 9px;
-      border: 1.5px solid #D3E0EC;
+      border-radius: 10px;
+      border: 1.5px solid #D5E1EC;
       background: #FFFFFF;
       color: var(--navy);
       display: flex;
@@ -280,46 +274,38 @@
       align-items: center;
       gap: 2px;
       cursor: pointer;
-      transition: transform 0.12s ease, background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+      flex: 0 0 auto;
+      transition: transform 0.14s ease, background 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
     }
     .tooth-btn:hover {
       border-color: var(--teal);
       background: #EFF9FC;
       transform: translateY(-2px);
     }
-    .tooth-btn svg {
-      width: 24px;
-      height: 30px;
-      display: block;
-    }
-    .tooth-btn .tooth-root { fill: #E7D2B5; stroke: #9D8160; stroke-width: 1.2; transition: fill 0.15s ease, stroke 0.15s ease; }
-    .tooth-btn .tooth-crown { fill: #FFFFFF; stroke: #7C92A8; stroke-width: 1.4; transition: fill 0.15s ease, stroke 0.15s ease; }
-    .tooth-btn .tooth-code { font-size: 10.5px; font-weight: 800; line-height: 1.1; }
-    .tooth-btn .tooth-short { font-size: 7.5px; color: var(--muted); line-height: 1; white-space: nowrap; }
+    .tooth-btn svg { display: block; overflow: visible; }
+    .tooth-btn .tooth-code { font-size: 10px; font-weight: 800; line-height: 1.1; }
+    .tooth-btn .tooth-short { font-size: 7.2px; color: var(--muted); line-height: 1; white-space: nowrap; }
 
-    /* Seçili diş renk değişimi */
     .tooth-btn.selected {
-      background: var(--navy);
-      border-color: var(--navy);
+      background: #0A2E5C;
+      border-color: #00A8CC;
       color: #FFFFFF;
-      box-shadow: 0 4px 10px rgba(10, 46, 92, 0.25);
+      box-shadow: 0 6px 14px rgba(10, 46, 92, 0.25);
     }
-    .tooth-btn.selected .tooth-root { fill: #7BE0F5; stroke: #00A8CC; }
-    .tooth-btn.selected .tooth-crown { fill: #00A8CC; stroke: #FFFFFF; }
-    .tooth-btn.selected .tooth-short { color: #CFEFF7; }
+    .tooth-btn.selected .tooth-short { color: #CBEFF8; }
 
     .occlusion-line {
-      border-top: 1.5px dashed #B9CAD9;
+      border-top: 1.5px dashed #B5C7D8;
       margin: 12px 0;
       text-align: center;
       position: relative;
-      min-width: 560px;
+      min-width: 680px;
     }
     .occlusion-line span {
       position: relative;
       top: -9px;
-      background: #F8FBFE;
-      padding: 0 10px;
+      background: #F6F9FC;
+      padding: 0 12px;
       font-size: 9.5px;
       font-weight: 700;
       color: var(--muted);
@@ -424,7 +410,7 @@
       </div>
       <div style="margin-bottom:10px;">
         <label for="loginUser">Kullanıcı Adı</label>
-        <input id="loginUser" required autocomplete="username" placeholder="oraldent" />
+        <input id="loginUser" required autocomplete="username" placeholder="Kullanıcı adı" />
       </div>
       <div>
         <label for="loginPass">Şifre</label>
@@ -439,9 +425,6 @@
       </label>
       <div id="authError" class="auth-error"></div>
       <button type="submit" style="width:100%;margin-top:6px;">Giriş Yap</button>
-      <div style="font-size:11px;color:var(--muted);margin-top:12px;">
-        Varsayılan Yönetici: <strong>oraldent</strong> / <strong>Oraldent2026!</strong>
-      </div>
     </form>
   </div>
 
@@ -629,7 +612,7 @@
         </div>
       </section>
 
-      <!-- Vektör Renk Değiştiren Diş Şeması -->
+      <!-- Anatomik Vektör Diş Şeması -->
       <section class="card no-print">
         <div class="dentition-bar">
           <h2 style="margin:0"><span>Anatomik Diş Şeması (FDI)</span></h2>
@@ -658,9 +641,9 @@
             <span id="labelUpperCenter">ÜST ÇENE ARKI</span>
             <span id="labelUpperRight">SOL ÜST (21–28)</span>
           </div>
-          <div id="upperArchRow" class="arch-row"></div>
+          <div id="upperArchRow" class="arch-row upper"></div>
           <div class="occlusion-line"><span>OKLÜZYON / KAPANIŞ HATTI</span></div>
-          <div id="lowerArchRow" class="arch-row"></div>
+          <div id="lowerArchRow" class="arch-row lower"></div>
           <div class="arch-headers">
             <span id="labelLowerLeft">SAĞ ALT (48–41)</span>
             <span id="labelLowerCenter">ALT ÇENE ARKI</span>
@@ -669,7 +652,7 @@
         </div>
       </section>
 
-      <!-- Salt Okunur Operasyon Kataloğu (Düzenleme sadece Yönetici sayfasında) -->
+      <!-- Salt Okunur Operasyon Kataloğu -->
       <section class="card no-print">
         <h2>
           <span>Operasyon Kataloğu</span>
@@ -970,9 +953,7 @@
       document.getElementById("catalogAdminModal").classList.add("open");
     }
 
-    function closeCatalogAdmin() {
-      document.getElementById("catalogAdminModal").classList.remove("open");
-    }
+    function closeCatalogAdmin() { document.getElementById("catalogAdminModal").classList.remove("open"); }
 
     function renderAdminCatalogTable() {
       const catalog = getCatalog();
@@ -1047,36 +1028,93 @@
       return `${s.prefix}-` + String(seq).padStart(4, "0");
     }
 
-    /* Vektör Diş Şekilleri */
-    function toothSvg(code, isUpper) {
+    /* Anatomik Ölçekli ve Gölgeli Vektör Diş Çizimi */
+    function getToothProfile(code) {
       const unit = code % 10;
-      const isMolar = unit >= 6 || (code >= 50 && unit >= 4);
-      const isPremolar = code < 50 && (unit === 4 || unit === 5);
-      const isCanine = unit === 3;
-      const flip = isUpper ? "" : 'transform="scale(1,-1) translate(0,-34)"';
+      const isPrimary = code >= 50;
+      if (isPrimary) {
+        if (unit === 1) return { kind: "central", w: 48, h: 86, rootH: 36 };
+        if (unit === 2) return { kind: "lateral", w: 40, h: 80, rootH: 34 };
+        if (unit === 3) return { kind: "canine",  w: 42, h: 88, rootH: 40 };
+        if (unit === 4) return { kind: "molar1",  w: 50, h: 82, rootH: 34 };
+        return                 { kind: "molar2",  w: 54, h: 84, rootH: 35 };
+      }
+      if (unit === 1) return { kind: "central",  w: 52, h: 96, rootH: 42 };
+      if (unit === 2) return { kind: "lateral",  w: 42, h: 88, rootH: 38 };
+      if (unit === 3) return { kind: "canine",   w: 46, h: 98, rootH: 46 };
+      if (unit === 4) return { kind: "premolar", w: 44, h: 84, rootH: 36 };
+      if (unit === 5) return { kind: "premolar", w: 45, h: 84, rootH: 36 };
+      if (unit === 6) return { kind: "molar1",   w: 56, h: 86, rootH: 36 };
+      if (unit === 7) return { kind: "molar2",   w: 52, h: 84, rootH: 35 };
+      return                 { kind: "molar3",   w: 46, h: 78, rootH: 32 };
+    }
 
-      if (isMolar) {
-        return `<svg viewBox="0 0 28 34" aria-hidden="true"><g ${flip}>
-          <path class="tooth-root" d="M6 16 L4 4 Q6 2 9 7 L14 13 L19 7 Q22 2 24 4 L22 16 Z"/>
-          <path class="tooth-crown" d="M4 16 Q4 13 10 14 Q14 15 18 14 Q24 13 24 16 Q25 25 21 29 Q17 31 14 29 Q11 31 7 29 Q3 25 4 16 Z"/>
-        </g></svg>`;
+    function toothSvg(code, isUpper, isSelected) {
+      const p = getToothProfile(code);
+      const idBase = `t_${code}_${isUpper ? "u" : "l"}`;
+      const rootFill = isSelected ? `url(#${idBase}_rootSel)` : `url(#${idBase}_root)`;
+      const crownFill = isSelected ? `url(#${idBase}_crownSel)` : `url(#${idBase}_crown)`;
+      const strokeCol = isSelected ? "#E6FAFF" : "#7D6A58";
+      const flip = isUpper ? "" : 'transform="translate(0,100) scale(1,-1)"';
+
+      const defs = `
+        <defs>
+          <linearGradient id="${idBase}_root" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0%" stop-color="#C9A882"/>
+            <stop offset="45%" stop-color="#EBD5B7"/>
+            <stop offset="100%" stop-color="#BA9770"/>
+          </linearGradient>
+          <linearGradient id="${idBase}_crown" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0%" stop-color="#DCE4EC"/>
+            <stop offset="30%" stop-color="#FFFFFF"/>
+            <stop offset="75%" stop-color="#F6F3EC"/>
+            <stop offset="100%" stop-color="#CFD9E2"/>
+          </linearGradient>
+          <linearGradient id="${idBase}_rootSel" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0%" stop-color="#0089A8"/>
+            <stop offset="50%" stop-color="#7BE2F7"/>
+            <stop offset="100%" stop-color="#00738C"/>
+          </linearGradient>
+          <linearGradient id="${idBase}_crownSel" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0%" stop-color="#007E99"/>
+            <stop offset="45%" stop-color="#22C3E6"/>
+            <stop offset="100%" stop-color="#00667D"/>
+          </linearGradient>
+        </defs>
+      `;
+
+      let shape = "";
+      if (p.kind === "central") {
+        shape = `
+          <path d="M21 44 C22 22 25 8 30 7 C35 8 38 22 39 44 Z" fill="${rootFill}" stroke="${strokeCol}" stroke-width="1.4"/>
+          <path d="M13 46 Q30 42 47 46 L45 84 Q30 92 15 84 Z" fill="${crownFill}" stroke="${strokeCol}" stroke-width="1.6"/>
+          <path d="M16 49 Q30 46 44 49" fill="none" stroke="#9AAAB8" stroke-width="1.2" opacity="0.65"/>
+        `;
+      } else if (p.kind === "lateral") {
+        shape = `
+          <path d="M23 46 C24 25 26 12 30 11 C34 12 36 25 37 46 Z" fill="${rootFill}" stroke="${strokeCol}" stroke-width="1.4"/>
+          <path d="M16 48 Q30 44 44 48 L42 80 Q30 89 18 80 Z" fill="${crownFill}" stroke="${strokeCol}" stroke-width="1.6"/>
+        `;
+      } else if (p.kind === "canine") {
+        shape = `
+          <path d="M22 46 C23 20 26 5 30 4 C34 5 37 20 38 46 Z" fill="${rootFill}" stroke="${strokeCol}" stroke-width="1.4"/>
+          <path d="M15 48 Q30 44 45 48 L43 74 Q30 93 17 74 Z" fill="${crownFill}" stroke="${strokeCol}" stroke-width="1.6"/>
+        `;
+      } else if (p.kind === "premolar") {
+        shape = `
+          <path d="M21 48 L22 18 Q30 10 38 18 L39 48 Z" fill="${rootFill}" stroke="${strokeCol}" stroke-width="1.4"/>
+          <path d="M15 50 Q30 46 45 50 Q46 76 38 84 Q30 88 22 84 Q14 76 15 50 Z" fill="${crownFill}" stroke="${strokeCol}" stroke-width="1.6"/>
+          <path d="M21 76 Q30 72 39 76" fill="none" stroke="#8F9FAE" stroke-width="1.1" opacity="0.6"/>
+        `;
+      } else {
+        shape = `
+          <path d="M14 50 L11 16 Q15 10 21 20 L30 34 L39 20 Q45 10 49 16 L46 50 Z" fill="${rootFill}" stroke="${strokeCol}" stroke-width="1.4"/>
+          <path d="M11 52 Q21 48 30 51 Q39 48 49 52 Q51 78 44 85 Q36 89 30 85 Q24 89 16 85 Q9 78 11 52 Z" fill="${crownFill}" stroke="${strokeCol}" stroke-width="1.6"/>
+          <path d="M17 76 Q24 72 30 76 Q36 72 43 76" fill="none" stroke="#8F9FAE" stroke-width="1.2" opacity="0.65"/>
+        `;
       }
-      if (isPremolar) {
-        return `<svg viewBox="0 0 28 34" aria-hidden="true"><g ${flip}>
-          <path class="tooth-root" d="M9 16 L10 5 Q14 1 18 5 L19 16 Z"/>
-          <path class="tooth-crown" d="M6 16 Q6 14 14 14 Q22 14 22 16 Q23 25 18 29 Q14 31 10 29 Q5 25 6 16 Z"/>
-        </g></svg>`;
-      }
-      if (isCanine) {
-        return `<svg viewBox="0 0 28 34" aria-hidden="true"><g ${flip}>
-          <path class="tooth-root" d="M10 16 L12 3 Q14 0 16 3 L18 16 Z"/>
-          <path class="tooth-crown" d="M7 16 Q14 14 21 16 Q22 23 14 31 Q6 23 7 16 Z"/>
-        </g></svg>`;
-      }
-      return `<svg viewBox="0 0 28 34" aria-hidden="true"><g ${flip}>
-        <path class="tooth-root" d="M10 16 L11 4 Q14 2 17 4 L18 16 Z"/>
-        <path class="tooth-crown" d="M7 16 Q14 14 21 16 L20 27 Q14 30 8 27 Z"/>
-      </g></svg>`;
+
+      return `<svg width="${p.w}" height="${p.h}" viewBox="0 0 60 100" aria-hidden="true">${defs}<g ${flip}>${shape}</g></svg>`;
     }
 
     function shortToothLabel(code) {
@@ -1109,14 +1147,15 @@
 
     function renderArchRow(codes, isUpper) {
       return codes.map(c => {
-        const active = selectedTeeth.has(c) ? "selected" : "";
+        const isSelected = selectedTeeth.has(c);
+        const active = isSelected ? "selected" : "";
         const label = TOOTH_NAMES[c] || ("Diş " + c);
+        const svgEl = toothSvg(c, isUpper, isSelected);
         return `<button type="button" class="tooth-btn ${active}" title="${c} - ${label}"
           onmouseenter="document.getElementById('hoveredToothName').textContent='${c} · ${label}'"
           onclick="toggleTooth(${c})">
-          <span class="tooth-code">${c}</span>
-          ${toothSvg(c, isUpper)}
-          <span class="tooth-short">${shortToothLabel(c)}</span>
+          ${isUpper ? `<span class="tooth-code">${c}</span>${svgEl}<span class="tooth-short">${shortToothLabel(c)}</span>`
+                   : `${svgEl}<span class="tooth-code">${c}</span><span class="tooth-short">${shortToothLabel(c)}</span>`}
         </button>`;
       }).join("");
     }
