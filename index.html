@@ -46,6 +46,18 @@
       padding: 26px;
       box-shadow: 0 20px 50px rgba(0,0,0,0.28);
     }
+    .remember-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin: 10px 0 4px;
+      font-size: 13px;
+      color: var(--text);
+    }
+    .remember-row input[type="checkbox"] {
+      width: auto;
+      margin: 0;
+    }
     .auth-error {
       color: var(--danger);
       font-size: 12px;
@@ -68,13 +80,29 @@
     .modal-backdrop.open { display: flex; }
     .modal-card {
       width: 100%;
-      max-width: 560px;
+      max-width: 620px;
       background: #fff;
       border-radius: 14px;
       padding: 20px;
       border: 1px solid var(--border);
       max-height: 90vh;
       overflow: auto;
+    }
+    .user-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-top: 10px;
+    }
+    .user-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 8px 10px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: #F8FBFE;
+      font-size: 13px;
     }
 
     header {
@@ -176,7 +204,7 @@
     }
     .search-item:hover { background: #E9F6FA; }
 
-    /* Gerçekçi Diş Görseli + Etkileşimli Harita */
+    /* Diş Şeması */
     .dentition-bar {
       display: flex;
       flex-wrap: wrap;
@@ -209,6 +237,7 @@
       overflow: hidden;
       background: #F5F7FA;
       padding: 8px;
+      margin-top: 8px;
     }
     .photo-chart-stage {
       position: relative;
@@ -221,8 +250,7 @@
     .photo-chart-stage img {
       width: 100%;
       height: 100%;
-      object-fit: cover;
-      object-position: center;
+      object-fit: contain;
       display: block;
       user-select: none;
       -webkit-user-drag: none;
@@ -230,10 +258,10 @@
     .photo-hotspot {
       position: absolute;
       transform: translate(-50%, -50%);
-      width: 5.2%;
-      height: 28%;
-      border: 1.5px solid rgba(10, 46, 92, 0.18);
-      background: rgba(255, 255, 255, 0.08);
+      width: 5.4%;
+      height: 24%;
+      border: 1.5px solid rgba(10, 46, 92, 0.22);
+      background: rgba(255, 255, 255, 0.06);
       border-radius: 8px;
       padding: 0;
       cursor: pointer;
@@ -252,7 +280,6 @@
     .photo-hotspot.selected {
       background: rgba(0, 168, 204, 0.36);
       border: 2px solid var(--navy);
-      box-shadow: 0 0 0 2px rgba(255,255,255,0.85) inset;
       z-index: 4;
     }
     .hs-badge {
@@ -265,17 +292,8 @@
       margin: 2px;
       line-height: 1.2;
     }
-    .photo-hotspot.selected .hs-badge {
-      background: var(--teal-dark);
-    }
+    .photo-hotspot.selected .hs-badge { background: var(--teal-dark); }
 
-    .arch-box {
-      background: #FFFFFF;
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 12px 10px;
-      margin-top: 8px;
-    }
     .arch-headers {
       display: flex;
       justify-content: space-between;
@@ -285,51 +303,6 @@
       text-transform: uppercase;
       letter-spacing: 0.4px;
       margin-bottom: 6px;
-    }
-    .arch-row {
-      display: grid;
-      gap: 5px;
-      justify-content: center;
-    }
-    .occlusion-line {
-      position: relative;
-      text-align: center;
-      margin: 12px 0;
-      border-top: 1px dashed #B5C8D8;
-    }
-    .occlusion-line span {
-      position: relative;
-      top: -10px;
-      background: #fff;
-      padding: 0 10px;
-      font-size: 10px;
-      font-weight: 700;
-      color: var(--muted);
-      letter-spacing: 0.6px;
-    }
-    .tooth-btn {
-      padding: 6px 2px;
-      border-radius: 8px;
-      border: 1px solid #CBD9E6;
-      background: #FFFFFF;
-      color: var(--navy);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 2px;
-      font-size: 10px;
-    }
-    .tooth-btn:hover { background: #F1F8FC; border-color: var(--teal); }
-    .tooth-btn.selected { background: #DDF5FA; border-color: var(--teal-dark); }
-    .tooth-num { font-size: 11px; font-weight: 800; color: var(--navy); }
-    .tooth-name-mini {
-      font-size: 8.5px;
-      line-height: 1.05;
-      color: var(--muted);
-      max-width: 58px;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
     }
 
     /* Katalog */
@@ -436,10 +409,14 @@
         <label for="loginPass">Şifre</label>
         <input id="loginPass" type="password" required autocomplete="current-password" placeholder="••••••••" />
       </div>
+      <label class="remember-row">
+        <input id="rememberMe" type="checkbox" checked />
+        <span>Beni hatırla</span>
+      </label>
       <div id="authError" class="auth-error"></div>
       <button type="submit" style="width:100%;margin-top:6px;">Giriş Yap</button>
       <div style="font-size:11px;color:var(--muted);margin-top:12px;">
-        Giriş bilgilerinizi giriş yaptıktan sonra <strong>Ayarlar</strong> menüsünden değiştirebilirsiniz.
+        Varsayılan: <strong>oraldent</strong> / <strong>Oraldent2026!</strong> · Yeni kullanıcıları <strong>Ayarlar</strong> menüsünden ekleyebilirsiniz.
       </div>
     </form>
   </div>
@@ -448,7 +425,7 @@
   <div id="settingsModal" class="modal-backdrop" onclick="if(event.target===this)closeSettings()">
     <div class="modal-card">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
-        <h2 style="margin:0;color:var(--navy)">Panel ve Güvenlik Ayarları</h2>
+        <h2 style="margin:0;color:var(--navy)">Panel, Kullanıcı ve Güvenlik Ayarları</h2>
         <button type="button" class="ghost" onclick="closeSettings()">Kapat</button>
       </div>
       <div class="grid-2" style="margin-bottom:12px;">
@@ -461,7 +438,7 @@
           <input id="cfgSubtitle" />
         </div>
       </div>
-      <div class="grid-3" style="margin-bottom:12px;">
+      <div class="grid-2" style="margin-bottom:12px;">
         <div>
           <label for="cfgDefaultVat">Varsayılan KDV (%)</label>
           <select id="cfgDefaultVat">
@@ -474,25 +451,31 @@
           <label for="cfgPrefix">Teklif Ön Eki</label>
           <input id="cfgPrefix" />
         </div>
+      </div>
+
+      <hr style="border:none;border-top:1px solid var(--border);margin:14px 0" />
+      <h3 style="margin:0 0 8px;font-size:14px;color:var(--navy)">Yeni Kullanıcı Oluştur</h3>
+      <div class="grid-3" style="margin-bottom:8px;">
         <div>
-          <label for="cfgShowMiniNames">Kısa Diş İsmi</label>
-          <select id="cfgShowMiniNames">
-            <option value="1">Göster</option>
-            <option value="0">Gizle</option>
+          <label for="newUserName">Kullanıcı Adı</label>
+          <input id="newUserName" placeholder="orn: dr_ali" />
+        </div>
+        <div>
+          <label for="newUserPass">Şifre</label>
+          <input id="newUserPass" type="password" placeholder="En az 6 karakter" />
+        </div>
+        <div>
+          <label for="newUserRole">Yetki</label>
+          <select id="newUserRole">
+            <option value="Yönetici">Yönetici</option>
+            <option value="Klinik Personeli">Klinik Personeli</option>
           </select>
         </div>
       </div>
+      <button type="button" class="ghost" onclick="createUser()">Kullanıcı Ekle</button>
+      <div id="userList" class="user-list"></div>
+
       <hr style="border:none;border-top:1px solid var(--border);margin:14px 0" />
-      <div class="grid-2" style="margin-bottom:14px;">
-        <div>
-          <label for="cfgAuthUser">Giriş Kullanıcı Adı</label>
-          <input id="cfgAuthUser" />
-        </div>
-        <div>
-          <label for="cfgAuthPass">Yeni Giriş Şifresi</label>
-          <input id="cfgAuthPass" type="password" placeholder="Değiştirmek için yazın" />
-        </div>
-      </div>
       <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;">
         <button type="button" class="danger" onclick="resetCatalogToDefault()">Kataloğu Varsayılana Döndür</button>
         <div style="display:flex;gap:8px;">
@@ -517,6 +500,7 @@
       </div>
     </div>
     <div class="toolbar">
+      <span class="pill" id="activeUserBadge" style="align-self:center;">—</span>
       <button class="secondary" onclick="openSettings()">Ayarlar</button>
       <button class="secondary" onclick="newQuote()">Yeni Teklif</button>
       <button class="secondary" onclick="exportBackup()">Yedek İndir (JSON)</button>
@@ -559,12 +543,10 @@
         </div>
       </section>
 
-      <!-- Gerçekçi Diş Görselli Odontogram -->
+      <!-- Diş Şeması -->
       <section class="card no-print">
         <div class="dentition-bar">
-          <h2 style="margin:0">
-            <span>Anatomik Diş Şeması (FDI)</span>
-          </h2>
+          <h2 style="margin:0"><span>Anatomik Diş Şeması (FDI)</span></h2>
           <div style="display:flex; gap:6px; flex-wrap:wrap;">
             <button class="ghost active" id="tabAdult" onclick="setDentition('adult')">Yetişkin (11–48)</button>
             <button class="ghost" id="tabPrimary" onclick="setDentition('primary')">Süt Dişleri (51–85)</button>
@@ -584,16 +566,15 @@
           <strong id="hoveredToothName">Dişin Türkçe adını görmek için üzerine gelin</strong>
         </div>
 
-        <!-- Yetişkin İçin Gerçekçi Fotoğraflı Şema -->
         <div id="adultPhotoChart" class="photo-chart-wrap">
           <div class="arch-headers" style="padding:0 4px;">
             <span>SAĞ ÜST ÇENE (18–11)</span>
-            <span>GERÇEKÇİ ANATOMİK ŞEMA</span>
+            <span>YETİŞKİN ANATOMİK ŞEMA</span>
             <span>SOL ÜST ÇENE (21–28)</span>
           </div>
-          <div class="photo-chart-stage" id="photoStage">
-            <img src="./teeth-chart.png" alt="Gerçekçi İnsan Diş Anatomisi" onerror="this.style.opacity='0.18'" />
-            <div id="photoHotspots"></div>
+          <div class="photo-chart-stage">
+            <img src="./teeth-chart.png" alt="Yetişkin Diş Anatomisi" onerror="this.style.opacity='0.18'" />
+            <div id="adultHotspots"></div>
           </div>
           <div class="arch-headers" style="padding:6px 4px 0;">
             <span>SAĞ ALT ÇENE (48–41)</span>
@@ -602,19 +583,19 @@
           </div>
         </div>
 
-        <!-- Süt Dişleri (51-85) -->
-        <div id="primaryBox" class="arch-box" style="display:none;">
-          <div class="arch-headers">
+        <div id="primaryPhotoChart" class="photo-chart-wrap" style="display:none;">
+          <div class="arch-headers" style="padding:0 4px;">
             <span>SAĞ ÜST SÜT (55–51)</span>
-            <span>SÜT DİŞLERİ ÜST ÇENE</span>
+            <span>SÜT DİŞLERİ ANATOMİK ŞEMA</span>
             <span>SOL ÜST SÜT (61–65)</span>
           </div>
-          <div id="upperPrimary" class="arch-row"></div>
-          <div class="occlusion-line"><span>OKLÜZYON / KAPANIŞ HATTI</span></div>
-          <div id="lowerPrimary" class="arch-row"></div>
-          <div class="arch-headers" style="margin-top:8px;margin-bottom:0;">
+          <div class="photo-chart-stage">
+            <img src="./primary-teeth-chart.png" alt="Süt Dişleri Anatomisi" onerror="this.style.opacity='0.18'" />
+            <div id="primaryHotspots"></div>
+          </div>
+          <div class="arch-headers" style="padding:6px 4px 0;">
             <span>SAĞ ALT SÜT (85–81)</span>
-            <span>SÜT DİŞLERİ ALT ÇENE</span>
+            <span>OKLÜZYON HATTI</span>
             <span>SOL ALT SÜT (71–75)</span>
           </div>
         </div>
@@ -712,8 +693,10 @@
   </main>
 
   <script>
-    const SESSION_KEY = "oraldent_auth_v1";
+    const SESSION_KEY = "oraldent_auth_session_v1";
+    const REMEMBER_KEY = "oraldent_auth_remember_v1";
     const STORAGE_SETTINGS = "oraldent_settings_v1";
+    const STORAGE_USERS = "oraldent_users_v1";
     const STORAGE_PATIENTS = "oraldent_patients_v1";
     const STORAGE_CATALOG  = "oraldent_catalog_v1";
     const STORAGE_SEQ      = "oraldent_quote_seq_v1";
@@ -722,11 +705,12 @@
       clinicName: "ORALDENT",
       subtitle: "Fiyat Hesaplama, Odontogram & Hasta Takip Paneli",
       defaultVat: 10,
-      prefix: "ORD",
-      showMiniNames: true,
-      authUser: "oraldent",
-      authPass: "Oraldent2026!"
+      prefix: "ORD"
     };
+
+    const DEFAULT_USERS = [
+      { username: "oraldent", passwordHash: null, pass: "Oraldent2026!", role: "Yönetici" }
+    ];
 
     const DEFAULT_CATALOG = [
       { id: 1, cat: "Koruyucu", name: "Diş Taşı Temizliği (Detartraj)", price: 2500 },
@@ -748,13 +732,6 @@
       61:"Sol Üst Süt Orta Kesici",62:"Sol Üst Süt Yan Kesici",63:"Sol Üst Süt Kanin",64:"Sol Üst Süt 1. Süt Azı",65:"Sol Üst Süt 2. Süt Azı",
       71:"Sol Alt Süt Orta Kesici",72:"Sol Alt Süt Yan Kesici",73:"Sol Alt Süt Kanin",74:"Sol Alt Süt 1. Süt Azı",75:"Sol Alt Süt 2. Süt Azı",
       81:"Sağ Alt Süt Orta Kesici",82:"Sağ Alt Süt Yan Kesici",83:"Sağ Alt Süt Kanin",84:"Sağ Alt Süt 1. Süt Azı",85:"Sağ Alt Süt 2. Süt Azı"
-    };
-
-    const TOOTH_SHORT = {
-      51:"Süt Kesici",52:"Süt Yan",53:"Süt Kanin",54:"1. Süt Azı",55:"2. Süt Azı",
-      61:"Süt Kesici",62:"Süt Yan",63:"Süt Kanin",64:"1. Süt Azı",65:"2. Süt Azı",
-      71:"Süt Kesici",72:"Süt Yan",73:"Süt Kanin",74:"1. Süt Azı",75:"2. Süt Azı",
-      81:"Süt Kesici",82:"Süt Yan",83:"Süt Kanin",84:"1. Süt Azı",85:"2. Süt Azı"
     };
 
     const ARCHES = {
@@ -782,9 +759,84 @@
     }
     function saveJson(key, val) { localStorage.setItem(key, JSON.stringify(val)); }
 
-    function getSettings() {
-      return { ...DEFAULT_SETTINGS, ...loadJson(STORAGE_SETTINGS, {}) };
+    function getUsers() {
+      const users = loadJson(STORAGE_USERS, null);
+      if (!Array.isArray(users) || !users.length) {
+        saveJson(STORAGE_USERS, DEFAULT_USERS);
+        return DEFAULT_USERS;
+      }
+      return users;
     }
+
+    function createUser() {
+      const username = document.getElementById("newUserName").value.trim().toLowerCase();
+      const pass = document.getElementById("newUserPass").value;
+      const role = document.getElementById("newUserRole").value;
+      if (!username || pass.length < 4) return alert("Kullanıcı adı ve en az 4 karakter şifre girin.");
+      const users = getUsers();
+      if (users.some(u => u.username === username)) return alert("Bu kullanıcı adı zaten kayıtlı.");
+      users.push({ username, pass, role });
+      saveJson(STORAGE_USERS, users);
+      document.getElementById("newUserName").value = "";
+      document.getElementById("newUserPass").value = "";
+      renderUserList();
+    }
+
+    function deleteUser(username) {
+      const users = getUsers();
+      if (users.length <= 1) return alert("En az bir kullanıcı kalmalıdır.");
+      const filtered = users.filter(u => u.username !== username);
+      saveJson(STORAGE_USERS, filtered);
+      renderUserList();
+    }
+
+    function renderUserList() {
+      const users = getUsers();
+      document.getElementById("userList").innerHTML = users.map(u => `
+        <div class="user-row">
+          <div><strong>${u.username}</strong> · <span class="pill">${u.role}</span></div>
+          <button type="button" class="danger" style="padding:4px 8px;font-size:12px;" onclick="deleteUser('${u.username}')">Sil</button>
+        </div>
+      `).join("");
+    }
+
+    function getActiveSession() {
+      return loadJson(REMEMBER_KEY, null) || JSON.parse(sessionStorage.getItem(SESSION_KEY) || "null");
+    }
+
+    function handleLogin(e) {
+      e.preventDefault();
+      const u = document.getElementById("loginUser").value.trim().toLowerCase();
+      const p = document.getElementById("loginPass").value;
+      const remember = document.getElementById("rememberMe").checked;
+      const found = getUsers().find(x => x.username === u && x.pass === p);
+      if (found) {
+        const payload = { username: found.username, role: found.role, at: Date.now() };
+        sessionStorage.setItem(SESSION_KEY, JSON.stringify(payload));
+        if (remember) saveJson(REMEMBER_KEY, payload);
+        else localStorage.removeItem(REMEMBER_KEY);
+        document.getElementById("authOverlay").style.display = "none";
+        document.getElementById("authError").textContent = "";
+        updateActiveUserBadge();
+      } else {
+        document.getElementById("authError").textContent = "Kullanıcı adı veya şifre hatalı.";
+      }
+    }
+
+    function logout() {
+      sessionStorage.removeItem(SESSION_KEY);
+      localStorage.removeItem(REMEMBER_KEY);
+      document.getElementById("loginPass").value = "";
+      document.getElementById("authOverlay").style.display = "flex";
+      updateActiveUserBadge();
+    }
+
+    function updateActiveUserBadge() {
+      const s = getActiveSession();
+      document.getElementById("activeUserBadge").textContent = s ? `${s.username} (${s.role})` : "Çıkış yapıldı";
+    }
+
+    function getSettings() { return { ...DEFAULT_SETTINGS, ...loadJson(STORAGE_SETTINGS, {}) }; }
 
     function applySettingsToUi() {
       const s = getSettings();
@@ -801,30 +853,22 @@
       document.getElementById("cfgSubtitle").value = s.subtitle;
       document.getElementById("cfgDefaultVat").value = String(s.defaultVat);
       document.getElementById("cfgPrefix").value = s.prefix;
-      document.getElementById("cfgShowMiniNames").value = s.showMiniNames ? "1" : "0";
-      document.getElementById("cfgAuthUser").value = s.authUser;
-      document.getElementById("cfgAuthPass").value = "";
+      renderUserList();
       document.getElementById("settingsModal").classList.add("open");
     }
 
     function closeSettings() { document.getElementById("settingsModal").classList.remove("open"); }
 
     function saveSettings() {
-      const prev = getSettings();
-      const newPass = document.getElementById("cfgAuthPass").value;
       const updated = {
         clinicName: document.getElementById("cfgClinicName").value.trim() || "ORALDENT",
         subtitle: document.getElementById("cfgSubtitle").value.trim() || DEFAULT_SETTINGS.subtitle,
         defaultVat: Number(document.getElementById("cfgDefaultVat").value),
-        prefix: (document.getElementById("cfgPrefix").value.trim() || "ORD").toUpperCase(),
-        showMiniNames: document.getElementById("cfgShowMiniNames").value === "1",
-        authUser: document.getElementById("cfgAuthUser").value.trim() || prev.authUser,
-        authPass: newPass ? newPass : prev.authPass
+        prefix: (document.getElementById("cfgPrefix").value.trim() || "ORD").toUpperCase()
       };
       saveJson(STORAGE_SETTINGS, updated);
       document.getElementById("vatRate").value = String(updated.defaultVat);
       applySettingsToUi();
-      renderTeeth();
       renderTotals();
       closeSettings();
       alert("Ayarlar kaydedildi.");
@@ -834,26 +878,6 @@
       if (!confirm("Katalog varsayılan işlemlere döndürülsün mü?")) return;
       saveJson(STORAGE_CATALOG, DEFAULT_CATALOG);
       renderCatalog();
-    }
-
-    function handleLogin(e) {
-      e.preventDefault();
-      const s = getSettings();
-      const u = document.getElementById("loginUser").value.trim();
-      const p = document.getElementById("loginPass").value;
-      if (u === s.authUser && p === s.authPass) {
-        sessionStorage.setItem(SESSION_KEY, "1");
-        document.getElementById("authOverlay").style.display = "none";
-        document.getElementById("authError").textContent = "";
-      } else {
-        document.getElementById("authError").textContent = "Kullanıcı adı veya şifre hatalı.";
-      }
-    }
-
-    function logout() {
-      sessionStorage.removeItem(SESSION_KEY);
-      document.getElementById("loginPass").value = "";
-      document.getElementById("authOverlay").style.display = "flex";
     }
 
     function fmtMoney(n) {
@@ -871,56 +895,31 @@
       document.getElementById("tabAdult").classList.toggle("active", mode === "adult");
       document.getElementById("tabPrimary").classList.toggle("active", mode === "primary");
       document.getElementById("adultPhotoChart").style.display = mode === "adult" ? "block" : "none";
-      document.getElementById("primaryBox").style.display = mode === "primary" ? "block" : "none";
+      document.getElementById("primaryPhotoChart").style.display = mode === "primary" ? "block" : "none";
       renderTeeth();
     }
 
+    function renderHotspotRow(codes, isLower, startX, stepX, topPct) {
+      return codes.map((c, idx) => {
+        const left = startX + idx * stepX;
+        const active = selectedTeeth.has(c) ? "selected" : "";
+        const label = TOOTH_NAMES[c] || ("Diş " + c);
+        return `<button type="button" class="photo-hotspot ${isLower ? "lower" : ""} ${active}"
+          style="left:${left}%; top:${topPct}%;"
+          title="${c} - ${label}"
+          onmouseenter="document.getElementById('hoveredToothName').textContent='${c} · ${label}'"
+          onclick="toggleTooth(${c})"><span class="hs-badge">${c}</span></button>`;
+      }).join("");
+    }
+
     function renderTeeth() {
-      // Yetişkin: gerçekçi diş görseli üzerine 16 üst + 16 alt tıklanabilir alan
-      const hsContainer = document.getElementById("photoHotspots");
-      const upper = ARCHES.adult.upper;
-      const lower = ARCHES.adult.lower;
-      const startX = 10.2;
-      const stepX = 5.3;
+      document.getElementById("adultHotspots").innerHTML =
+        renderHotspotRow(ARCHES.adult.upper, false, 10.2, 5.3, 31) +
+        renderHotspotRow(ARCHES.adult.lower, true, 10.2, 5.3, 69);
 
-      const upperHtml = upper.map((c, idx) => {
-        const left = startX + idx * stepX;
-        const active = selectedTeeth.has(c) ? "selected" : "";
-        const label = TOOTH_NAMES[c];
-        return `<button type="button" class="photo-hotspot ${active}" style="left:${left}%; top:31%;"
-          title="${c} - ${label}"
-          onmouseenter="document.getElementById('hoveredToothName').textContent='${c} · ${label}'"
-          onclick="toggleTooth(${c})"><span class="hs-badge">${c}</span></button>`;
-      }).join("");
-
-      const lowerHtml = lower.map((c, idx) => {
-        const left = startX + idx * stepX;
-        const active = selectedTeeth.has(c) ? "selected" : "";
-        const label = TOOTH_NAMES[c];
-        return `<button type="button" class="photo-hotspot lower ${active}" style="left:${left}%; top:69%;"
-          title="${c} - ${label}"
-          onmouseenter="document.getElementById('hoveredToothName').textContent='${c} · ${label}'"
-          onclick="toggleTooth(${c})"><span class="hs-badge">${c}</span></button>`;
-      }).join("");
-
-      hsContainer.innerHTML = upperHtml + lowerHtml;
-
-      // Süt dişleri
-      const s = getSettings();
-      const renderPrimaryRow = (elId, codes) => {
-        const el = document.getElementById(elId);
-        el.style.gridTemplateColumns = `repeat(${codes.length}, minmax(40px, 1fr))`;
-        el.innerHTML = codes.map(c => {
-          const active = selectedTeeth.has(c) ? "selected" : "";
-          const fullName = TOOTH_NAMES[c];
-          const shortName = s.showMiniNames ? `<span class="tooth-name-mini">${TOOTH_SHORT[c]}</span>` : "";
-          return `<button type="button" class="tooth-btn ${active}" title="${c} - ${fullName}"
-            onmouseenter="document.getElementById('hoveredToothName').textContent='${c} · ${fullName}'"
-            onclick="toggleTooth(${c})"><span class="tooth-num">${c}</span>${shortName}</button>`;
-        }).join("");
-      };
-      renderPrimaryRow("upperPrimary", ARCHES.primary.upper);
-      renderPrimaryRow("lowerPrimary", ARCHES.primary.lower);
+      document.getElementById("primaryHotspots").innerHTML =
+        renderHotspotRow(ARCHES.primary.upper, false, 18.0, 7.1, 31) +
+        renderHotspotRow(ARCHES.primary.lower, true, 18.0, 7.1, 69);
 
       const arr = Array.from(selectedTeeth).sort((a,b) => a - b);
       document.getElementById("selectedCount").textContent = arr.length;
@@ -1174,6 +1173,7 @@
       const payload = {
         exportedAt: new Date().toISOString(),
         settings: getSettings(),
+        users: getUsers(),
         patients: getPatients(),
         catalog: getCatalog(),
         seq: Number(localStorage.getItem(STORAGE_SEQ) || "1")
@@ -1193,6 +1193,7 @@
         try {
           const data = JSON.parse(reader.result);
           if (data.settings) saveJson(STORAGE_SETTINGS, data.settings);
+          if (Array.isArray(data.users) && data.users.length) saveJson(STORAGE_USERS, data.users);
           if (Array.isArray(data.patients)) saveJson(STORAGE_PATIENTS, data.patients);
           if (Array.isArray(data.catalog)) saveJson(STORAGE_CATALOG, data.catalog);
           if (data.seq) localStorage.setItem(STORAGE_SEQ, String(data.seq));
@@ -1211,11 +1212,13 @@
       document.getElementById("printDate").textContent = "Tarih: " + new Date().toLocaleDateString("tr-TR");
     });
 
+    getUsers();
     const initialSettings = getSettings();
     document.getElementById("vatRate").value = String(initialSettings.defaultVat);
-    if (sessionStorage.getItem(SESSION_KEY) === "1") {
+    if (getActiveSession()) {
       document.getElementById("authOverlay").style.display = "none";
     }
+    updateActiveUserBadge();
     applySettingsToUi();
     renderTeeth();
     renderCatalog();
