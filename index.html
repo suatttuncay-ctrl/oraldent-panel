@@ -696,7 +696,7 @@
   <nav class="page-nav no-print">
     <button type="button" class="page-tab active" id="navQuote" onclick="switchPage('quote')">1. Teklif Sayfası</button>
     <button type="button" class="page-tab" id="navExam" onclick="switchPage('exam')">2. Muayene &amp; Tahsilat</button>
-    <button type="button" class="page-tab" id="navReports" onclick="switchPage('reports')">3. Haftalık / Aylık / Yıllık Rapor</button>
+    <button type="button" class="page-tab admin-only" id="navReports" onclick="switchPage('reports')">3. Haftalık / Aylık / Yıllık Rapor</button>
   </nav>
 
   <!-- ================= 1. TEKLİF SAYFASI ================= -->
@@ -737,15 +737,15 @@
           <div class="dentition-bar">
             <h2 style="margin:0"><span>Anatomik Diş Şeması (FDI)</span></h2>
             <div style="display:flex; gap:6px; flex-wrap:wrap;">
-              <button class="ghost active" id="tabAdult" onclick="setDentition('adult')">Yetişkin (11–48)</button>
-              <button class="ghost" id="tabPrimary" onclick="setDentition('primary')">Süt Dişleri (51–85)</button>
+              <button class="ghost active" id="tabAdult" onclick="setDentition('quote','adult')">Yetişkin (11–48)</button>
+              <button class="ghost" id="tabPrimary" onclick="setDentition('quote','primary')">Süt Dişleri (51–85)</button>
             </div>
           </div>
           <div class="dentition-actions">
-            <button class="ghost" onclick="selectPreset('upper')">Tüm Üst Çene</button>
-            <button class="ghost" onclick="selectPreset('lower')">Tüm Alt Çene</button>
-            <button class="ghost" onclick="selectPreset('front')">Ön Bölge</button>
-            <button class="danger" onclick="clearTeeth()">Temizle</button>
+            <button class="ghost" onclick="selectPreset('quote','upper')">Tüm Üst Çene</button>
+            <button class="ghost" onclick="selectPreset('quote','lower')">Tüm Alt Çene</button>
+            <button class="ghost" onclick="selectPreset('quote','front')">Ön Bölge</button>
+            <button class="danger" onclick="clearTeeth('quote')">Temizle</button>
           </div>
           <div class="tooth-info-strip">
             <div>
@@ -898,6 +898,45 @@
           </div>
         </section>
 
+        <!-- Muayene Sayfası Anatomik Diş Şeması -->
+        <section class="card no-print">
+          <div class="dentition-bar">
+            <h2 style="margin:0"><span>Anatomik Diş Şeması (FDI)</span></h2>
+            <div style="display:flex; gap:6px; flex-wrap:wrap;">
+              <button class="ghost active" id="examTabAdult" onclick="setDentition('exam','adult')">Yetişkin (11–48)</button>
+              <button class="ghost" id="examTabPrimary" onclick="setDentition('exam','primary')">Süt Dişleri (51–85)</button>
+            </div>
+          </div>
+          <div class="dentition-actions">
+            <button class="ghost" onclick="selectPreset('exam','upper')">Tüm Üst Çene</button>
+            <button class="ghost" onclick="selectPreset('exam','lower')">Tüm Alt Çene</button>
+            <button class="ghost" onclick="selectPreset('exam','front')">Ön Bölge</button>
+            <button class="danger" onclick="clearTeeth('exam')">Temizle</button>
+          </div>
+          <div class="tooth-info-strip">
+            <div>
+              <span class="pill" style="margin-right:6px;">Aktif Seçim: <strong id="examSelectedCount">0</strong> Diş</span>
+              <span id="examSelectedTeethText">Henüz diş seçilmedi.</span>
+            </div>
+            <strong id="examHoveredToothName">Dişin Türkçe adını görmek için üzerine gelin</strong>
+          </div>
+          <div class="chart-shell">
+            <div class="arch-headers">
+              <span id="examLabelUpperLeft">SAĞ ÜST (18–11)</span>
+              <span id="examLabelUpperCenter">ÜST ÇENE ARKI</span>
+              <span id="examLabelUpperRight">SOL ÜST (21–28)</span>
+            </div>
+            <div id="examUpperArchRow" class="arch-row upper"></div>
+            <div class="occlusion-line"><span>OKLÜZYON / KAPANIŞ HATTI</span></div>
+            <div id="examLowerArchRow" class="arch-row lower"></div>
+            <div class="arch-headers">
+              <span id="examLabelLowerLeft">SAĞ ALT (48–41)</span>
+              <span id="examLabelLowerCenter">ALT ÇENE ARKI</span>
+              <span id="examLabelLowerRight">SOL ALT (31–38)</span>
+            </div>
+          </div>
+        </section>
+
         <section class="card no-print">
           <h2>
             <span>Muayene İşlem Kataloğu</span>
@@ -990,7 +1029,7 @@
     </main>
   </div>
 
-  <!-- ================= 3. RAPORLAR SAYFASI ================= -->
+  <!-- ================= 3. RAPORLAR SAYFASI (SADECE YÖNETİCİ) ================= -->
   <div id="pageReports" class="page-view">
     <main class="container-single">
       <section class="card">
@@ -1099,15 +1138,20 @@
       primary: { upper: [55,54,53,52,51,61,62,63,64,65], lower: [85,84,83,82,81,71,72,73,74,75] }
     };
 
-    let dentitionMode = "adult";
+    let dentitionModes = { quote: "adult", exam: "adult" };
     let activeCategory = "Tümü";
     let examActiveCategory = "Tümü";
     let selectedTeeth = new Set();
+    let examSelectedTeeth = new Set();
     let quoteItems = [];
     let examItems = [];
     let currentPatientId = null;
 
     function switchPage(page) {
+      if (page === "reports" && !isAdmin()) {
+        alert("Rapor sayfasına yalnızca Yönetici erişebilir.");
+        page = "quote";
+      }
       document.querySelectorAll(".page-view").forEach(el => el.classList.remove("active"));
       document.querySelectorAll(".page-tab").forEach(el => el.classList.remove("active"));
       if (page === "quote") {
@@ -1117,6 +1161,7 @@
         document.getElementById("pageExam").classList.add("active");
         document.getElementById("navExam").classList.add("active");
         renderDoctorSelects();
+        renderTeeth("exam");
         renderCatalog("exam");
       } else {
         document.getElementById("pageReports").classList.add("active");
@@ -1191,6 +1236,9 @@
       const s = getActiveSession();
       document.getElementById("activeUserBadge").textContent = s ? `${s.username} (${s.role})` : "Çıkış yapıldı";
       document.body.classList.toggle("is-admin", isAdmin());
+      if (!isAdmin() && document.getElementById("pageReports").classList.contains("active")) {
+        switchPage("quote");
+      }
     }
 
     function createUser() {
@@ -1234,6 +1282,7 @@
         document.getElementById("authOverlay").style.display = "none";
         document.getElementById("authError").textContent = "";
         updateActiveUserBadge();
+        if (isAdmin()) renderReports();
       } else {
         document.getElementById("authError").textContent = "Kullanıcı adı veya şifre hatalı.";
       }
@@ -1243,6 +1292,7 @@
       const lp = document.getElementById("loginPass"); lp.value = ""; lp.type = "password";
       document.getElementById("authOverlay").style.display = "flex";
       updateActiveUserBadge();
+      clearReportView();
     }
 
     function getSettings() { return { ...DEFAULT_SETTINGS, ...loadJson(STORAGE_SETTINGS, {}) }; }
@@ -1333,7 +1383,7 @@
       saveJson(STORAGE_PATIENTS, patients);
       renderAllHistoryTable();
       if (currentPatientId === patientId) renderPatientHistory(p);
-      renderReports();
+      if (isAdmin()) renderReports();
     }
 
     function openCatalogAdmin() {
@@ -1391,7 +1441,7 @@
       return `${s.prefix}-` + String(Number(localStorage.getItem(STORAGE_SEQ) || "1")).padStart(4, "0");
     }
 
-    /* Anatomik SVG Diş Şeması */
+    /* Anatomik SVG Diş Şeması (Teklif ve Muayene ortak) */
     function getToothProfile(code) {
       const unit = code % 10;
       if (code >= 50) {
@@ -1410,9 +1460,9 @@
       if (unit === 7) return { kind: "molar2",   w: 52, h: 84 };
       return { kind: "molar3", w: 46, h: 78 };
     }
-    function toothSvg(code, isUpper, isSelected) {
+    function toothSvg(code, isUpper, isSelected, mode) {
       const p = getToothProfile(code);
-      const idBase = `t_${code}_${isUpper?"u":"l"}`;
+      const idBase = `t_${mode}_${code}_${isUpper?"u":"l"}`;
       const rootFill = isSelected ? `url(#${idBase}_rootSel)` : `url(#${idBase}_root)`;
       const crownFill = isSelected ? `url(#${idBase}_crownSel)` : `url(#${idBase}_crown)`;
       const strokeCol = isSelected ? "#E6FAFF" : "#7D6A58";
@@ -1436,42 +1486,53 @@
       if (code >= 50) return ["","Orta","Yan","Kanin","1.Süt","2.Süt"][unit] || "";
       return ["","Orta","Yan","Kanin","1.Kçk","2.Kçk","1.Byk","2.Byk","20 Yaş"][unit] || "";
     }
-    function setDentition(mode) {
-      dentitionMode = mode;
-      document.getElementById("tabAdult").classList.toggle("active", mode === "adult");
-      document.getElementById("tabPrimary").classList.toggle("active", mode === "primary");
-      renderTeeth();
+    function getToothSet(mode) { return mode === "exam" ? examSelectedTeeth : selectedTeeth; }
+    function setDentition(mode, dent) {
+      dentitionModes[mode] = dent;
+      const isExam = mode === "exam";
+      document.getElementById(isExam ? "examTabAdult" : "tabAdult").classList.toggle("active", dent === "adult");
+      document.getElementById(isExam ? "examTabPrimary" : "tabPrimary").classList.toggle("active", dent === "primary");
+      renderTeeth(mode);
     }
-    function renderArchRow(codes, isUpper) {
+    function renderArchRow(codes, isUpper, mode) {
+      const set = getToothSet(mode);
+      const hoverId = mode === "exam" ? "examHoveredToothName" : "hoveredToothName";
       return codes.map(c => {
-        const sel = selectedTeeth.has(c);
+        const sel = set.has(c);
         const label = TOOTH_NAMES[c] || ("Diş " + c);
-        const svgEl = toothSvg(c, isUpper, sel);
+        const svgEl = toothSvg(c, isUpper, sel, mode);
         return `<button type="button" class="tooth-btn ${sel?'selected':''}" title="${c} - ${label}"
-          onmouseenter="document.getElementById('hoveredToothName').textContent='${c} · ${label}'" onclick="toggleTooth(${c})">
+          onmouseenter="document.getElementById('${hoverId}').textContent='${c} · ${label}'" onclick="toggleTooth('${mode}', ${c})">
           ${isUpper ? `<span class="tooth-code">${c}</span>${svgEl}<span class="tooth-short">${shortToothLabel(c)}</span>`
                    : `${svgEl}<span class="tooth-code">${c}</span><span class="tooth-short">${shortToothLabel(c)}</span>`}
         </button>`;
       }).join("");
     }
-    function renderTeeth() {
-      const arch = ARCHES[dentitionMode];
-      document.getElementById("upperArchRow").innerHTML = renderArchRow(arch.upper, true);
-      document.getElementById("lowerArchRow").innerHTML = renderArchRow(arch.lower, false);
-      const arr = Array.from(selectedTeeth).sort((a,b)=>a-b);
-      document.getElementById("selectedCount").textContent = arr.length;
-      document.getElementById("selectedTeethText").textContent = arr.length ? "Aktif dişler: " + arr.join(", ") : "Henüz diş seçilmedi.";
+    function renderTeeth(mode) {
+      const isExam = mode === "exam";
+      const dent = dentitionModes[mode];
+      const arch = ARCHES[dent];
+      document.getElementById(isExam ? "examUpperArchRow" : "upperArchRow").innerHTML = renderArchRow(arch.upper, true, mode);
+      document.getElementById(isExam ? "examLowerArchRow" : "lowerArchRow").innerHTML = renderArchRow(arch.lower, false, mode);
+      const arr = Array.from(getToothSet(mode)).sort((a,b)=>a-b);
+      document.getElementById(isExam ? "examSelectedCount" : "selectedCount").textContent = arr.length;
+      document.getElementById(isExam ? "examSelectedTeethText" : "selectedTeethText").textContent = arr.length ? "Aktif dişler: " + arr.join(", ") : "Henüz diş seçilmedi.";
     }
-    function toggleTooth(code) { selectedTeeth.has(code) ? selectedTeeth.delete(code) : selectedTeeth.add(code); renderTeeth(); }
-    function selectPreset(type) {
-      selectedTeeth.clear();
-      const arch = ARCHES[dentitionMode];
-      if (type === "upper") arch.upper.forEach(c => selectedTeeth.add(c));
-      if (type === "lower") arch.lower.forEach(c => selectedTeeth.add(c));
-      if (type === "front") [...arch.upper,...arch.lower].filter(c => (c%10)<=3).forEach(c => selectedTeeth.add(c));
-      renderTeeth();
+    function toggleTooth(mode, code) {
+      const set = getToothSet(mode);
+      set.has(code) ? set.delete(code) : set.add(code);
+      renderTeeth(mode);
     }
-    function clearTeeth() { selectedTeeth.clear(); renderTeeth(); }
+    function selectPreset(mode, type) {
+      const set = getToothSet(mode);
+      set.clear();
+      const arch = ARCHES[dentitionModes[mode]];
+      if (type === "upper") arch.upper.forEach(c => set.add(c));
+      if (type === "lower") arch.lower.forEach(c => set.add(c));
+      if (type === "front") [...arch.upper,...arch.lower].filter(c => (c%10)<=3).forEach(c => set.add(c));
+      renderTeeth(mode);
+    }
+    function clearTeeth(mode) { getToothSet(mode).clear(); renderTeeth(mode); }
 
     function getCatalog() { return loadJson(STORAGE_CATALOG, DEFAULT_CATALOG); }
     function renderCatalog(mode) {
@@ -1497,7 +1558,7 @@
     }
     function addProcedure(id, mode) {
       const item = getCatalog().find(x => x.id === id); if (!item) return;
-      const teeth = Array.from(selectedTeeth).sort((a,b)=>a-b);
+      const teeth = Array.from(getToothSet(mode)).sort((a,b)=>a-b);
       const qty = teeth.length > 0 ? teeth.length : 1;
       const target = mode === "exam" ? examItems : quoteItems;
       target.push({ catalogId: item.id, name: item.name, teeth, qty, unitPrice: item.price });
@@ -1688,12 +1749,15 @@
     function clearForm(mode) {
       if (mode === "exam") {
         examItems = [];
-        ["examPatientName","examPatientPhone","examPatientTc","examPatientNote"].forEach(id => document.getElementById(id).value = "");
+        examSelectedTeeth.clear();
+        ["examPatientName","examPatientPhone","examPatientTc","examPatientNote","examProcSearch"].forEach(id => document.getElementById(id).value = "");
         document.getElementById("examAdjPercent").value = 0;
         document.getElementById("examPaidAmount").value = 0;
         document.getElementById("examVatRate").value = String(getSettings().defaultVat);
         document.getElementById("examSearchResults").style.display = "none";
-        renderItems("exam");
+        document.getElementById("examHoveredToothName").textContent = "Dişin Türkçe adını görmek için üzerine gelin";
+        examActiveCategory = "Tümü";
+        renderTeeth("exam"); renderCatalog("exam"); renderItems("exam");
       } else {
         currentPatientId = null;
         quoteItems = [];
@@ -1703,14 +1767,28 @@
         document.getElementById("vatRate").value = String(getSettings().defaultVat);
         document.getElementById("quoteStatus").value = "Teklif";
         document.getElementById("patientSearchResults").style.display = "none";
+        document.getElementById("hoveredToothName").textContent = "Dişin Türkçe adını görmek için üzerine gelin";
         activeCategory = "Tümü";
-        renderTeeth(); renderCatalog("quote"); renderItems("quote"); renderPatientHistory(null);
+        renderTeeth("quote"); renderCatalog("quote"); renderItems("quote"); renderPatientHistory(null);
       }
       applySettingsToUi();
     }
 
-    /* ================= RAPORLAMA MOTORU ================= */
+    /* ================= RAPORLAMA MOTORU (SADECE YÖNETİCİ) ================= */
+    function clearReportView() {
+      document.getElementById("repExamCount").textContent = "0";
+      document.getElementById("repTotalBilled").textContent = fmtMoney(0);
+      document.getElementById("repTotalPaid").textContent = fmtMoney(0);
+      document.getElementById("repTotalDue").textContent = fmtMoney(0);
+      document.getElementById("reportDoctorSummaryBody").innerHTML = `<tr><td colspan="5" style="text-align:center;color:var(--muted);">Yetki gerekli.</td></tr>`;
+      document.getElementById("reportDetailsBody").innerHTML = `<tr><td colspan="9" style="text-align:center;color:var(--muted);">Yetki gerekli.</td></tr>`;
+    }
+
     function renderReports() {
+      if (!isAdmin()) {
+        clearReportView();
+        return;
+      }
       const period = document.getElementById("reportPeriod").value;
       const docFilter = document.getElementById("reportDoctorFilter").value || "Tümü";
       const now = Date.now();
@@ -1731,7 +1809,7 @@
           const paid = Number(h.payment?.paid || 0);
           records.push({
             date: h.date, quoteNo: h.quoteNo, doctor, patient: p.name,
-            itemsText: (h.items || []).map(i => `${i.name} (x${i.qty})`).join(", "),
+            itemsText: (h.items || []).map(i => `${i.name}${i.teeth?.length ? ' ['+i.teeth.join(',')+']' : ''} (x${i.qty})`).join(", "),
             method: h.payment?.method || "-", grand, paid, remaining: Math.max(0, grand - paid)
           });
         });
@@ -1747,7 +1825,6 @@
       document.getElementById("repTotalPaid").textContent = fmtMoney(totalPaid);
       document.getElementById("repTotalDue").textContent = fmtMoney(totalDue);
 
-      // Doktor özeti
       const docMap = {};
       records.forEach(r => {
         if (!docMap[r.doctor]) docMap[r.doctor] = { count: 0, billed: 0, paid: 0, due: 0 };
@@ -1808,7 +1885,7 @@
           if (Array.isArray(data.catalog)) saveJson(STORAGE_CATALOG, data.catalog);
           if (data.seq) localStorage.setItem(STORAGE_SEQ, String(data.seq));
           if (data.examSeq) localStorage.setItem(STORAGE_EXAM_SEQ, String(data.examSeq));
-          applySettingsToUi(); renderDoctorSelects(); renderTeeth(); renderCatalog("quote"); renderCatalog("exam"); renderReports();
+          applySettingsToUi(); renderDoctorSelects(); renderTeeth("quote"); renderTeeth("exam"); renderCatalog("quote"); renderCatalog("exam"); renderReports();
           alert("Yedek başarıyla yüklendi.");
         } catch { alert("Geçersiz JSON dosyası."); }
       };
@@ -1829,7 +1906,8 @@
     updateActiveUserBadge();
     applySettingsToUi();
     renderDoctorSelects();
-    renderTeeth();
+    renderTeeth("quote");
+    renderTeeth("exam");
     renderCatalog("quote");
     renderCatalog("exam");
     renderItems("quote");
