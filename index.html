@@ -184,6 +184,23 @@
     button.ok-btn:hover { background: #0f5f42; }
     button.active { outline: 2px solid var(--teal); background: #E6F7FB; color: var(--navy); }
 
+    .toast-banner {
+      display: none;
+      margin-bottom: 12px;
+      padding: 10px 14px;
+      border-radius: 10px;
+      background: #E7F7F0;
+      border: 1px solid #A9DEC6;
+      color: var(--ok);
+      font-size: 13px;
+      font-weight: 600;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .toast-banner.open { display: flex; }
+
     .container {
       max-width: 1420px;
       margin: 18px auto;
@@ -260,7 +277,6 @@
     }
     .search-item:hover { background: #E9F6FA; }
 
-    /* Anatomik Vektör Diş Şeması */
     .dentition-bar {
       display: flex;
       flex-wrap: wrap;
@@ -449,7 +465,6 @@
     .pill-exam { background: #E3F7EE; color: var(--ok); }
     .pill-lock { background: #EEF2F7; color: var(--navy); border: 1px solid #C8D4E3; }
 
-    /* Rol bazlı görünürlük */
     .admin-only, .quote-exam-only, .payment-only { display: none; }
     body.role-admin .admin-only { display: inline-flex; }
     body.role-admin .quote-exam-only, body.role-hekim .quote-exam-only { display: inline-flex; }
@@ -457,7 +472,7 @@
 
     .print-header { display: none; }
     @media print {
-      header, .page-nav, .no-print, .toolbar, .search-results, .auth-overlay, .modal-backdrop { display: none !important; }
+      header, .page-nav, .no-print, .toolbar, .search-results, .auth-overlay, .modal-backdrop, .toast-banner { display: none !important; }
       body { background: #fff; }
       .container, .container-payment, .container-single { display: block; max-width: 100%; margin: 0; padding: 0; }
       .card { border: none; box-shadow: none; padding: 8px 0; }
@@ -570,31 +585,15 @@
       <div style="background:#F3F8FC;border:1px solid var(--border);border-radius:10px;padding:12px;margin-bottom:14px;">
         <div style="font-size:12px;font-weight:700;color:var(--navy);margin-bottom:8px;">Yeni Operasyon Ekle</div>
         <div class="grid-4">
-          <div>
-            <label for="admCat">Kategori</label>
-            <input id="admCat" placeholder="Örn: Protetik" />
-          </div>
-          <div>
-            <label for="admName">İşlem Adı</label>
-            <input id="admName" placeholder="Örn: Kompozit Lamina" />
-          </div>
-          <div>
-            <label for="admPrice">Fiyat (₺)</label>
-            <input id="admPrice" type="number" min="0" step="50" placeholder="4500" />
-          </div>
+          <div><label for="admCat">Kategori</label><input id="admCat" placeholder="Örn: Protetik" /></div>
+          <div><label for="admName">İşlem Adı</label><input id="admName" placeholder="Örn: Kompozit Lamina" /></div>
+          <div><label for="admPrice">Fiyat (₺)</label><input id="admPrice" type="number" min="0" step="50" placeholder="4500" /></div>
           <button type="button" onclick="adminAddCatalogItem()">+ Ekle</button>
         </div>
       </div>
       <div style="overflow-x:auto;">
         <table>
-          <thead>
-            <tr>
-              <th>Kategori</th>
-              <th>İşlem Adı</th>
-              <th style="width:140px;">Fiyat (₺)</th>
-              <th style="width:140px;">İşlem</th>
-            </tr>
-          </thead>
+          <thead><tr><th>Kategori</th><th>İşlem Adı</th><th style="width:140px;">Fiyat (₺)</th><th style="width:140px;">İşlem</th></tr></thead>
           <tbody id="adminCatalogBody"></tbody>
         </table>
       </div>
@@ -786,6 +785,14 @@
   <div id="pageExam" class="page-view">
     <main class="container">
       <div>
+        <div id="examToast" class="toast-banner no-print">
+          <span id="examToastText">Kayıt kasaya iletildi.</span>
+          <div style="display:flex;gap:8px;align-items:center;">
+            <button type="button" class="ghost admin-only" onclick="openLastTransferredInPayment()">Ödeme Ekranında Aç</button>
+            <button type="button" class="ghost" onclick="hideExamToast()">Kapat</button>
+          </div>
+        </div>
+
         <section class="card">
           <h2><span>Muayene Detayı (Hekim Onayı)</span><span class="pill pill-exam" id="examNoLabel">MUY-0001</span></h2>
           <div class="grid-3">
@@ -799,7 +806,7 @@
             <div><label for="examPatientNote">Klinik / Muayene Notu</label><input id="examPatientNote" placeholder="Kesinleşen işlem notu..." /></div>
           </div>
           <div class="no-print" style="margin-top:12px; display:flex; gap:8px; flex-wrap:wrap;">
-            <button class="ok-btn" onclick="saveExamAndGoPayment()">Kaydet ve Ödemeye Geç</button>
+            <button class="ok-btn" onclick="approveExamAndSendToQueue()">Muayeneyi Onayla ve Kasaya İlet</button>
             <button class="ghost" onclick="clearForm('exam')">Temizle</button>
           </div>
         </section>
@@ -967,15 +974,15 @@
   </div>
 
   <script>
-    const SESSION_KEY = "oraldent_auth_session_v3";
-    const REMEMBER_KEY = "oraldent_auth_remember_v3";
-    const STORAGE_SETTINGS = "oraldent_settings_v3";
-    const STORAGE_USERS = "oraldent_users_v3";
-    const STORAGE_DOCTORS = "oraldent_doctors_v3";
-    const STORAGE_PATIENTS = "oraldent_patients_v3";
-    const STORAGE_CATALOG  = "oraldent_catalog_v3";
-    const STORAGE_SEQ      = "oraldent_quote_seq_v3";
-    const STORAGE_EXAM_SEQ = "oraldent_exam_seq_v3";
+    const SESSION_KEY = "oraldent_auth_session_v4";
+    const REMEMBER_KEY = "oraldent_auth_remember_v4";
+    const STORAGE_SETTINGS = "oraldent_settings_v4";
+    const STORAGE_USERS = "oraldent_users_v4";
+    const STORAGE_DOCTORS = "oraldent_doctors_v4";
+    const STORAGE_PATIENTS = "oraldent_patients_v4";
+    const STORAGE_CATALOG  = "oraldent_catalog_v4";
+    const STORAGE_SEQ      = "oraldent_quote_seq_v4";
+    const STORAGE_EXAM_SEQ = "oraldent_exam_seq_v4";
 
     const DEFAULT_SETTINGS = { clinicName: "ORALDENT", subtitle: "Teklif, Muayene, Ödeme ve Raporlama Paneli", defaultVat: 10, prefix: "ORD" };
     const DEFAULT_USERS = [
@@ -1016,7 +1023,8 @@
     let quoteItems = [], examItems = [];
     let currentPatientId = null;
     let activeQuoteRefTotal = 0;
-    let selectedPaymentRef = null; // { patientId, idx }
+    let selectedPaymentRef = null;
+    let lastTransferredRef = null;
 
     function loadJson(k, fb) { try { const r = localStorage.getItem(k); return r ? JSON.parse(r) : fb; } catch { return fb; } }
     function saveJson(k, v) { localStorage.setItem(k, JSON.stringify(v)); }
@@ -1038,6 +1046,18 @@
     function canQuoteExam() { const r = getActiveSession()?.role; return r === "Yönetici" || r === "Hekim"; }
     function canPayment() { const r = getActiveSession()?.role; return r === "Yönetici" || r === "Kasa"; }
 
+    function showExamToast(msg, ref) {
+      lastTransferredRef = ref || null;
+      document.getElementById("examToastText").textContent = msg;
+      document.getElementById("examToast").classList.add("open");
+    }
+    function hideExamToast() { document.getElementById("examToast").classList.remove("open"); }
+    function openLastTransferredInPayment() {
+      if (!isAdmin() || !lastTransferredRef) return;
+      selectPaymentRecord(lastTransferredRef.patientId, lastTransferredRef.idx);
+      switchPage("payment");
+    }
+
     function togglePasswordVisibility(inputId, btn) {
       const input = document.getElementById(inputId);
       const isHidden = input.type === "password";
@@ -1052,8 +1072,8 @@
       const cls = roleClass();
       if (cls) document.body.classList.add(cls);
       document.getElementById("activeUserBadge").textContent = s ? `${s.username} (${s.role})` : "Çıkış yapıldı";
-      const cur = document.querySelector(".page-view.active")?.id;
       if (!s) return;
+      const cur = document.querySelector(".page-view.active")?.id;
       if (cur === "pageReports" && !isAdmin()) switchPage(canPayment() ? "payment" : "quote");
       if (cur === "pagePayment" && !canPayment()) switchPage("quote");
       if ((cur === "pageQuote" || cur === "pageExam") && !canQuoteExam()) switchPage("payment");
@@ -1085,14 +1105,14 @@
       document.getElementById("authOverlay").style.display = "none";
       document.getElementById("authError").textContent = "";
       updateRoleUi();
-      if (found.role === "Kasa") switchPage("payment");
-      else switchPage("quote");
+      switchPage(found.role === "Kasa" ? "payment" : "quote");
       if (isAdmin()) renderReports();
     }
     function logout() {
       sessionStorage.removeItem(SESSION_KEY); localStorage.removeItem(REMEMBER_KEY);
       const lp = document.getElementById("loginPass"); lp.value = ""; lp.type = "password";
       document.getElementById("authOverlay").style.display = "flex";
+      hideExamToast();
       updateRoleUi();
       clearReportView();
     }
@@ -1214,7 +1234,6 @@
       document.getElementById("examNoLabel").textContent = getQuoteNo("Muayene");
     }
 
-    /* Diş Şeması */
     function getToothProfile(code) {
       const unit = code % 10;
       if (code >= 50) return unit === 1 ? { kind:"central",w:48,h:86 } : unit === 2 ? { kind:"lateral",w:40,h:80 } : unit === 3 ? { kind:"canine",w:42,h:88 } : { kind:"molar1",w:52,h:84 };
@@ -1274,7 +1293,6 @@
     }
     function clearTeeth(mode) { getToothSet(mode).clear(); renderTeeth(mode); }
 
-    /* Katalog & Kalemler */
     function renderCatalog(mode) {
       const isExam = mode === "exam", catalog = getCatalog(), cats = ["Tümü", ...new Set(catalog.map(x => x.cat))];
       const curCat = isExam ? examActiveCategory : activeCategory;
@@ -1318,7 +1336,6 @@
       document.getElementById(isExam ? "examGrandTotal" : "grandTotal").textContent = fmtMoney(t.grand);
     }
 
-    /* Hasta Arama & Teklif -> Muayene -> Ödeme Hattı */
     function searchPatients(mode) {
       const isExam = mode === "exam", box = document.getElementById(isExam ? "examSearchResults" : "patientSearchResults");
       const q = (document.getElementById(isExam ? "examPatientName" : "patientName").value + " " + document.getElementById(isExam ? "examPatientPhone" : "patientPhone").value).trim().toLowerCase();
@@ -1352,7 +1369,11 @@
       const p = getPatients().find(x => x.id === patientId); if (!p || !p.history[idx]) return;
       const h = p.history[idx]; selectPatient(patientId);
       if (h.recordType === "Muayene") {
-        if (h.locked) { selectPaymentRecord(patientId, idx); switchPage("payment"); return; }
+        if (h.locked) {
+          if (canPayment()) { selectPaymentRecord(patientId, idx); switchPage("payment"); }
+          else alert("Bu muayene onaylanıp kasaya iletilmiştir.");
+          return;
+        }
         examItems = JSON.parse(JSON.stringify(h.items || []));
         activeQuoteRefTotal = Number(h.quoteRefTotal ?? h.totals.grand ?? 0);
         document.getElementById("examDoctor").value = h.doctor || getDoctors()[0];
@@ -1405,17 +1426,47 @@
       switchPage("exam");
     }
 
-    function saveExamAndGoPayment() {
+    function approveExamAndSendToQueue() {
+      if (!canQuoteExam()) return;
       const name = document.getElementById("examPatientName").value.trim();
       if (!name || !examItems.length) return alert("Hasta adı ve en az bir muayene işlemi girin.");
       const { patients, p } = upsertPatient(name, document.getElementById("examPatientPhone").value.trim(), document.getElementById("examPatientTc").value.trim(), document.getElementById("examPatientNote").value.trim());
-      const seq = Number(localStorage.getItem(STORAGE_EXAM_SEQ) || "1");
       const totals = calcTotals("exam");
+      const doctor = document.getElementById("examDoctor").value;
+
+      const openIdx = (p.history || []).findIndex(h => h.recordType === "Muayene" && h.locked && (h.status === "Ödeme Bekliyor" || h.status === "Kısmi Tahsilat"));
+      if (openIdx !== -1) {
+        const openRec = p.history[openIdx];
+        const merge = confirm(`${p.name} için açık bir ödeme kaydı bulunuyor (${openRec.quoteNo} · ${openRec.status}).\n\nTAMAM: Mevcut açık kayda birleştir\nİPTAL: Yeni ayrı muayene kaydı olarak kasaya ilet`);
+        if (merge) {
+          openRec.items = [...(openRec.items || []), ...JSON.parse(JSON.stringify(examItems))];
+          openRec.totals = {
+            sub: Number(openRec.totals.sub || 0) + totals.sub,
+            adjPct: totals.adjPct,
+            adj: Number(openRec.totals.adj || 0) + totals.adj,
+            vatRate: totals.vatRate,
+            vat: Number(openRec.totals.vat || 0) + totals.vat,
+            grand: Number(openRec.totals.grand || 0) + totals.grand
+          };
+          openRec.quoteRefTotal = Number(openRec.quoteRefTotal ?? openRec.totals.grand) + (activeQuoteRefTotal || totals.grand);
+          saveJson(STORAGE_PATIENTS, patients);
+          currentPatientId = p.id;
+          activeQuoteRefTotal = 0;
+          renderPatientHistory(p);
+          renderPaymentQueue();
+          if (isAdmin()) renderReports();
+          showExamToast(`${openRec.quoteNo} açık kaydı güncellendi ve kasaya iletildi.`, { patientId: p.id, idx: openIdx });
+          return;
+        }
+      }
+
+      const seq = Number(localStorage.getItem(STORAGE_EXAM_SEQ) || "1");
+      const recNo = getQuoteNo("Muayene");
       const entry = {
         recordType: "Muayene",
-        quoteNo: getQuoteNo("Muayene"),
+        quoteNo: recNo,
         date: new Date().toISOString(),
-        doctor: document.getElementById("examDoctor").value,
+        doctor,
         status: "Ödeme Bekliyor",
         locked: true,
         quoteRefTotal: activeQuoteRefTotal || totals.grand,
@@ -1431,11 +1482,11 @@
       activeQuoteRefTotal = 0;
       applySettingsToUi();
       renderPatientHistory(p);
-      selectedPaymentRef = { patientId: p.id, idx: newIdx };
-      switchPage("payment");
+      renderPaymentQueue();
+      if (isAdmin()) renderReports();
+      showExamToast(`${recNo} onaylandı ve kasa ödeme kuyruğuna iletildi.`, { patientId: p.id, idx: newIdx });
     }
 
-    /* Ödeme Ekranı */
     function getPaidSum(h) { return (h.payments || []).reduce((s, x) => s + Number(x.amount || 0), 0); }
     function renderPaymentQueue() {
       const patients = getPatients(), queue = [];
@@ -1516,7 +1567,6 @@
       loadHistoryEntry(p.id, selectedPaymentRef.idx);
     }
 
-    /* Raporlar (Çift Sayım Korumalı Ledger) */
     function clearReportView() {
       ["repExamCount"].forEach(id => document.getElementById(id).textContent = "0");
       ["repTotalBilled","repTotalPaid","repTotalDue"].forEach(id => document.getElementById(id).textContent = fmtMoney(0));
@@ -1564,7 +1614,7 @@
     }
 
     function clearForm(mode) {
-      if (mode === "exam") { examItems=[]; examSelectedTeeth.clear(); activeQuoteRefTotal=0; ["examPatientName","examPatientPhone","examPatientTc","examPatientNote","examProcSearch"].forEach(id=>document.getElementById(id).value=""); document.getElementById("examAdjPercent").value=0; document.getElementById("examVatRate").value=String(getSettings().defaultVat); renderTeeth("exam"); renderCatalog("exam"); renderItems("exam"); }
+      if (mode === "exam") { examItems=[]; examSelectedTeeth.clear(); activeQuoteRefTotal=0; hideExamToast(); ["examPatientName","examPatientPhone","examPatientTc","examPatientNote","examProcSearch"].forEach(id=>document.getElementById(id).value=""); document.getElementById("examAdjPercent").value=0; document.getElementById("examVatRate").value=String(getSettings().defaultVat); renderTeeth("exam"); renderCatalog("exam"); renderItems("exam"); }
       else { currentPatientId=null; quoteItems=[]; selectedTeeth.clear(); ["patientName","patientPhone","patientTc","patientNote","procSearch"].forEach(id=>document.getElementById(id).value=""); document.getElementById("adjPercent").value=0; document.getElementById("vatRate").value=String(getSettings().defaultVat); renderTeeth("quote"); renderCatalog("quote"); renderItems("quote"); renderPatientHistory(null); }
     }
 
